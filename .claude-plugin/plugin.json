@@ -1,6 +1,6 @@
 {
   "name": "chun-claude",
-  "description": "Chunwei's personal Claude skill collection. First skill: chun-markdown — a portable, org-mode-like Markdown enrichment flavor (renderable code fences, fence attributes, callouts, TODO badges) with remark/rehype implementation recipes.",
+  "description": "Chunwei's personal Claude skill collection. Skills: chun-markdown — a portable, org-mode-like Markdown enrichment flavor (renderable code fences, fence attributes, callouts, TODO badges) with remark/rehype implementation recipes; design-sync — a portable pre-upload doc-sync skill that keeps a design/ index current and self-bootstraps it on fresh projects.",
   "version": "0.1.0",
   "author": { "name": "Chunwei Yan" }
 }

@@ -6,9 +6,9 @@
     {
       "name": "chun-claude",
       "source": "./",
-      "description": "Chunwei's personal Claude skill collection (chun-markdown, more to come).",
+      "description": "Chunwei's personal Claude skill collection (chun-markdown, design-sync, more to come).",
       "version": "0.1.0",
-      "keywords": ["markdown", "remark", "rehype", "authoring"],
+      "keywords": ["markdown", "remark", "rehype", "authoring", "design", "documentation", "docs-sync"],
       "category": "productivity"
     }
   ]
