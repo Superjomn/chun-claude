@@ -1,0 +1,15 @@
+{
+  "name": "chun-claude",
+  "owner": { "name": "Chunwei Yan" },
+  "metadata": { "description": "Marketplace for Chunwei's chun-claude skill collection", "version": "0.1.0" },
+  "plugins": [
+    {
+      "name": "chun-claude",
+      "source": "./",
+      "description": "Chunwei's personal Claude skill collection (chun-markdown, more to come).",
+      "version": "0.1.0",
+      "keywords": ["markdown", "remark", "rehype", "authoring"],
+      "category": "productivity"
+    }
+  ]
+}
