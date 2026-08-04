@@ -13,6 +13,11 @@ Chunwei's personal Claude skill collection, packaged as a Claude Code plugin
 - **[design-sync](skills/design-sync/SKILL.md)** — a portable pre-upload doc-sync skill:
   keeps a `design/` reference index and design docs current before a push or PR, and
   self-bootstraps the `design/` scaffolding + a `CLAUDE.md` pointer on a fresh project.
+- **[llm-arch-diagrams](skills/llm-arch-diagrams/SKILL.md)** — a reusable Graphviz DOT
+  style system for beautiful neural-network / LLM architecture diagrams (the
+  "Attention Is All You Need" Transformer figure and its relatives): pastel stacked blocks,
+  `Add & Norm` residual bypass edges, `Nx` encoder/decoder clusters, and the ⊕
+  embedding+positional merge, rendered through the chun-markdown ` ```dot {render} ` fence.
 
 ## Install as a Claude plugin marketplace
 

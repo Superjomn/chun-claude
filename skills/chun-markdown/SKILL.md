@@ -35,7 +35,7 @@ properties.
 
 | Feature | Syntax | Renders as |
 | --- | --- | --- |
-| Renderable code fence | ` ```mermaid `, ` ```dot `, ` ```python {figure} ` | a component (diagram / figure), not literal code |
+| Renderable code fence | ` ```mermaid `, ` ```dot {render}`, ` ```python {figure} ` | a component (diagram / figure), not literal code |
 | Babel-style fence attributes | ` ```dot {render, hide} ` | fence carries parameters that control rendering/visibility |
 | Callout directive | `:::note[Title]` … `:::` / `:::warning` … `:::` | `<aside class="callout callout-note">` (Tufte note / admonition) |
 | Heading TODO badge | `## TODO Fix parser`, `## DONE Ship it` | leading keyword → `<span class="todo-keyword" data-keyword="TODO">` badge |

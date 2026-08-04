@@ -8,7 +8,7 @@
       "source": "./",
       "description": "Chunwei's personal Claude skill collection (chun-markdown, design-sync, more to come).",
       "version": "0.1.0",
-      "keywords": ["markdown", "remark", "rehype", "authoring", "design", "documentation", "docs-sync"],
+      "keywords": ["markdown", "remark", "rehype", "authoring", "design", "documentation", "docs-sync", "graphviz", "dot", "diagram", "architecture", "transformer"],
       "category": "productivity"
     }
   ]
