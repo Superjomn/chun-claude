@@ -1,11 +1,130 @@
 # Examples — full DOT sources
 
-Both figures below are **render-verified** through the chun-markdown / mdblog
+Every figure below is **render-verified** through the chun-markdown / mdblog
 ` ```dot {render} ` fence (in-renderer Graphviz wasm). Copy-paste including the fence.
-Adapt one of these rather than starting from a blank `digraph` — the spacing, palette, and
-residual routing are already tuned.
+Adapt the closest one rather than starting from a blank `digraph` — the spacing, palette,
+and edge routing are already tuned. All of them are taller than they are wide, on purpose
+(see `SKILL.md` §2).
 
-## 1. The Transformer (encoder / decoder)
+## 1. Vertical pipeline / process flow
+
+The "hello world" of this style system: a top-to-bottom chain of stages, one side
+annotation, one labelled secondary edge.
+
+````markdown
+```dot {render, caption="Event ingest pipeline"}
+digraph Pipeline {
+  rankdir=TB;
+  bgcolor="transparent";
+  compound=true;
+  nodesep=0.30;
+  ranksep=0.34;
+  splines=spline;
+  node [shape=box style="rounded,filled" fontname="Helvetica" fontsize=11 penwidth=1.3 margin="0.14,0.08" height=0.42];
+  edge [arrowsize=0.7 color="#444444" penwidth=1.2];
+
+  src    [label="Raw events" fillcolor="#F9D6DE" color="#D98BA0"];
+  parse  [label="Parse &\nvalidate" fillcolor="#FBE0C0" color="#E0A860"];
+  enrich [label="Enrich" fillcolor="#FBE0C0" color="#E0A860"];
+  store  [label="Warehouse" fillcolor="#CFE6F2" color="#7FB6D6"];
+  rep    [label="Daily report" fillcolor="#CFEBD6" color="#82C08F"];
+
+  note [label="drops ~2%\nmalformed" shape=plaintext style="" fontsize=10];
+
+  src -> parse -> enrich -> store -> rep;
+  // secondary flow: dashed, gray, unranked so it doesn't stretch the column
+  parse -> store [label="batch" fontsize=9 fontname="Helvetica" style=dashed color="#888888" constraint=false];
+
+  { rank=same; parse; note; }
+  note -> parse [style=invis];
+}
+```
+````
+
+## 2. Layered system diagram
+
+Three groups stacked **vertically** — one `subgraph cluster_*` per layer — rather than laid
+out as a wide row. Includes a bypass edge that skips the service layer and a dashed
+cross-layer edge.
+
+````markdown
+```dot {render, caption="Layered service architecture"}
+digraph Layers {
+  rankdir=TB;
+  bgcolor="transparent";
+  compound=true;
+  nodesep=0.30;
+  ranksep=0.34;
+  splines=spline;
+  node [shape=box style="rounded,filled" fontname="Helvetica" fontsize=11 penwidth=1.3 margin="0.14,0.08" height=0.42];
+  edge [arrowsize=0.7 color="#444444" penwidth=1.2];
+
+  subgraph cluster_ui {
+    label="Client"; labelloc="t"; labeljust="l"; fontsize=13; fontname="Helvetica";
+    style="rounded"; color="#BBBBBB"; bgcolor="#F7F7F7"; penwidth=1.2;
+    web [label="Web app" fillcolor="#F9D6DE" color="#D98BA0"];
+    cli [label="CLI" fillcolor="#F9D6DE" color="#D98BA0"];
+  }
+
+  subgraph cluster_svc {
+    label="Service"; labelloc="t"; labeljust="l"; fontsize=13; fontname="Helvetica";
+    style="rounded"; color="#BBBBBB"; bgcolor="#F7F7F7"; penwidth=1.2;
+    gw  [label="API gateway" fillcolor="#FBF3C6" color="#D9C871"];
+    svc [label="Order service" fillcolor="#FBE0C0" color="#E0A860"];
+    gw -> svc;
+  }
+
+  subgraph cluster_data {
+    label="Storage"; labelloc="t"; labeljust="l"; fontsize=13; fontname="Helvetica";
+    style="rounded"; color="#BBBBBB"; bgcolor="#F7F7F7"; penwidth=1.2;
+    db    [label="Postgres" fillcolor="#CFE6F2" color="#7FB6D6"];
+    cache [label="Redis" fillcolor="#CFE6F2" color="#7FB6D6"];
+    db -> cache [style=dashed color="#888888" constraint=false];
+  }
+
+  web -> gw;
+  cli -> gw;
+  svc -> db;
+  // bypass: the CLI reads the cache directly, skipping the service layer
+  cli -> cache [constraint=false style=dashed color="#888888"];
+}
+```
+````
+
+## 3. Branch & rejoin
+
+A junction splits into two short parallel paths that rejoin at a second junction. Two
+branches, not five — the fan is what sets the width.
+
+````markdown
+```dot {render, caption="Cache fast path"}
+digraph BranchRejoin {
+  rankdir=TB;
+  bgcolor="transparent";
+  nodesep=0.30;
+  ranksep=0.34;
+  splines=spline;
+  node [shape=box style="rounded,filled" fontname="Helvetica" fontsize=11 penwidth=1.3 margin="0.14,0.08" height=0.42];
+  edge [arrowsize=0.7 color="#444444" penwidth=1.2];
+
+  req   [label="Request" fillcolor="#F9D6DE" color="#D98BA0"];
+  split [label="+" shape=circle width=0.28 fixedsize=true fillcolor="white" color="#333333" fontsize=14];
+  fast  [label="Cache\nlookup" fillcolor="#CFE6F2" color="#7FB6D6"];
+  slow  [label="Recompute" fillcolor="#FBE0C0" color="#E0A860"];
+  join  [label="+" shape=circle width=0.28 fixedsize=true fillcolor="white" color="#333333" fontsize=14];
+  resp  [label="Response" fillcolor="#CFEBD6" color="#82C08F"];
+
+  req -> split [arrowhead=none];
+  split -> fast [label="hit" fontsize=9 fontname="Helvetica"];
+  split -> slow [label="miss" fontsize=9 fontname="Helvetica"];
+  fast -> join [arrowhead=none];
+  slow -> join [arrowhead=none];
+  join -> resp;
+}
+```
+````
+
+## 4. The Transformer (encoder / decoder)
 
 Reproduces the canonical "Attention Is All You Need" figure: two `Nx` clusters, ⊕
 embedding+positional merges, `Add & Norm` residual bypasses, encoder→decoder
@@ -88,7 +207,7 @@ digraph Transformer {
 ```
 ````
 
-## 2. Decoder-only (GPT-style)
+## 5. Decoder-only (GPT-style)
 
 A single masked-attention block stack. Same palette and patterns, one column — proving the
 system generalizes beyond the full encoder/decoder.
@@ -134,8 +253,12 @@ digraph GPT {
 
 ## Adapting these
 
-- **Encoder-only (BERT):** take the encoder column of example 1, drop the decoder, and
+- **Recolor by role:** reassign fills from the palette table in `SKILL.md` §4 by what each
+  node *does* (input / compute / control / data / projection / output). Layout is
+  unaffected — only the hexes change.
+- **Add a stage:** extend the chain. Adding a rank costs height, which is free; adding a
+  peer costs width, which is not.
+- **Encoder-only (BERT):** take the encoder column of example 4, drop the decoder, and
   end at the last `Add & Norm` (or a task head). Keep the ⊕ merge and residuals.
 - **Deeper/shallower stacks:** the `Nx` cluster already denotes repetition — don't draw
   N copies. To show 2–3 concrete layers, duplicate the block chain and stack them.
-- **Recolor:** change only the palette hexes in §3 of `SKILL.md`; layout is unaffected.

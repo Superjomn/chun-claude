@@ -1,7 +1,7 @@
 # chun-claude
 
 Chunwei's personal Claude skill collection, packaged as a Claude Code plugin
-*marketplace*. It starts with one skill and will grow over time.
+*marketplace*. Three skills today, growing over time.
 
 ## Skills
 
@@ -13,11 +13,11 @@ Chunwei's personal Claude skill collection, packaged as a Claude Code plugin
 - **[design-sync](skills/design-sync/SKILL.md)** — a portable pre-upload doc-sync skill:
   keeps a `design/` reference index and design docs current before a push or PR, and
   self-bootstraps the `design/` scaffolding + a `CLAUDE.md` pointer on a fresh project.
-- **[llm-arch-diagrams](skills/llm-arch-diagrams/SKILL.md)** — a reusable Graphviz DOT
-  style system for beautiful neural-network / LLM architecture diagrams (the
-  "Attention Is All You Need" Transformer figure and its relatives): pastel stacked blocks,
-  `Add & Norm` residual bypass edges, `Nx` encoder/decoder clusters, and the ⊕
-  embedding+positional merge, rendered through the chun-markdown ` ```dot {render} ` fence.
+- **[graphviz-diagrams](skills/graphviz-diagrams/SKILL.md)** — a Graphviz DOT style system
+  for arbitrary figures (pipelines, layered systems, flowcharts, trees, model
+  architectures): pastel role-keyed blocks, grouping clusters, junction nodes, bypass
+  edges, and layout guidance biased toward tall/narrow compositions that fit a document's
+  content width. Renders through the chun-markdown ` ```dot {render} ` fence.
 
 ## Install as a Claude plugin marketplace
 
@@ -32,8 +32,8 @@ Add the local marketplace and install the plugin:
 /plugin install chun-claude@chun-claude
 ```
 
-(Or add it by its git remote once pushed.) After install, the `chun-markdown` skill
-appears in the skill list and triggers on its description.
+(Or add it by its git remote once pushed.) After install, all three skills appear in the
+skill list and trigger on their descriptions.
 
 ## Layout
 
@@ -45,4 +45,10 @@ skills/
   chun-markdown/
     SKILL.md
     references/        # detail docs loaded on demand
+  design-sync/
+    SKILL.md
+    references/
+  graphviz-diagrams/
+    SKILL.md
+    references/
 ```
