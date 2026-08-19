@@ -1,0 +1,6 @@
+interface:
+  display_name: "Graphviz Diagrams"
+  short_description: "Pastel role-keyed Graphviz DOT figures"
+  default_prompt: "Use $graphviz-diagrams to draw architecture, pipeline, flowchart or tree figures in Graphviz DOT."
+policy:
+  allow_implicit_invocation: true

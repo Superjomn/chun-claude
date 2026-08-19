@@ -1,0 +1,6 @@
+interface:
+  display_name: "Chun Markdown"
+  short_description: "Portable org-mode-like Markdown enrichment flavor"
+  default_prompt: "Use $chun-markdown when authoring or rendering enriched Markdown — renderable fences, callout directives, TODO badges, doc properties."
+policy:
+  allow_implicit_invocation: true
