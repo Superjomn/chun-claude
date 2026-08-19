@@ -1,4 +1,4 @@
-# design-sync Workflow
+# update-design-index Workflow
 
 Generic, portable documentation sync. Keeps a project's `design/` index and docs current
 so an AI agent can load context fast, and bootstraps that scaffolding when it is missing.
@@ -44,7 +44,7 @@ already list it (don't duplicate existing rows).
 # Design Docs
 
 Index of this project's design documentation. Read only what's relevant to your task.
-Run the `design-sync` skill before pushing to keep this current.
+Run the `update-design-index` skill before pushing to keep this current.
 
 | File | Contents |
 | --- | --- |
@@ -63,7 +63,7 @@ The pointer section:
 ## Architecture & Design Docs
 
 See [`design/README.md`](design/README.md) for the design doc index. Read only what's
-relevant to your task. Run the `design-sync` skill before pushing to keep it current.
+relevant to your task. Run the `update-design-index` skill before pushing to keep it current.
 ```
 
 - If `CLAUDE.md` exists and already references `design/README.md`, do nothing (idempotent).
