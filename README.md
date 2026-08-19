@@ -10,7 +10,7 @@ Chunwei's personal Claude skill collection, packaged as a Claude Code plugin
   (mermaid / graphviz `dot` / matplotlib figures), babel-style fence attributes, `:::note`
   / `:::warning` callout directives, TODO/DONE heading badges, and doc-level YAML
   properties. Reusable across any project with a remark/rehype Markdown pipeline.
-- **[design-sync](skills/design-sync/SKILL.md)** — a portable pre-upload doc-sync skill:
+- **[update-design-index](skills/update-design-index/SKILL.md)** — a portable pre-upload doc-sync skill:
   keeps a `design/` reference index and design docs current before a push or PR, and
   self-bootstraps the `design/` scaffolding + a `CLAUDE.md` pointer on a fresh project.
 - **[graphviz-diagrams](skills/graphviz-diagrams/SKILL.md)** — a Graphviz DOT style system
@@ -45,7 +45,7 @@ skills/
   chun-markdown/
     SKILL.md
     references/        # detail docs loaded on demand
-  design-sync/
+  update-design-index/
     SKILL.md
     references/
   graphviz-diagrams/

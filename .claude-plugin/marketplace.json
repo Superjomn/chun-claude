@@ -6,7 +6,7 @@
     {
       "name": "chun-claude",
       "source": "./",
-      "description": "Chunwei's personal Claude skill collection (chun-markdown, design-sync, graphviz-diagrams, more to come).",
+      "description": "Chunwei's personal Claude skill collection (chun-markdown, update-design-index, graphviz-diagrams, more to come).",
       "version": "0.1.0",
       "keywords": ["markdown", "remark", "rehype", "authoring", "design", "documentation", "docs-sync", "graphviz", "dot", "diagram", "figure", "visualization", "architecture", "transformer"],
       "category": "productivity"
