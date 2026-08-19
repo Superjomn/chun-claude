@@ -1,0 +1,6 @@
+interface:
+  display_name: "Review Changes"
+  short_description: "Evidence-backed review of complete Git changes"
+  default_prompt: "Use $review-changes to review the complete current Git change set and report evidence-backed findings."
+policy:
+  allow_implicit_invocation: true
