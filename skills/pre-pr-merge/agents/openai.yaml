@@ -1,0 +1,6 @@
+interface:
+  display_name: "Pre-PR Merge"
+  short_description: "Verify, review, sync docs, push, and open a PR"
+  default_prompt: "Use $pre-pr-merge to run the repository's verification suite, review, and doc sync, then push the branch and open a pull request."
+policy:
+  allow_implicit_invocation: true

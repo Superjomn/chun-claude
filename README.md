@@ -1,7 +1,7 @@
 # chun-claude
 
 Chunwei's personal Claude skill collection, packaged as a Claude Code plugin
-*marketplace*. Four skills today, growing over time.
+*marketplace*. Five skills today, growing over time.
 
 ## Skills
 
@@ -22,6 +22,11 @@ Chunwei's personal Claude skill collection, packaged as a Claude Code plugin
   for branches, commits, ranges, staged/unstaged work, and untracked files. It uses a
   fresh-context reviewer when available, validates evidence-backed findings, and remains
   review-only unless fixes are explicitly requested.
+- **[pre-pr-merge](skills/pre-pr-merge/SKILL.md)** — an end-to-end ship workflow for a
+  branch: resolve the base ref, run the repository's own build/test/lint/typecheck commands
+  (discovered, never prescribed), gate on `review-changes`, sync docs via
+  `update-design-index`, push, and open a GitHub pull request. It stops at PR creation and
+  reports the URL — merging stays a separate step the user approves.
 
 ## Install as a Claude plugin marketplace
 
@@ -36,7 +41,7 @@ Add the local marketplace and install the plugin:
 /plugin install chun-claude@chun-claude
 ```
 
-(Or add it by its git remote once pushed.) After install, all four skills appear in the
+(Or add it by its git remote once pushed.) After install, all five skills appear in the
 skill list and trigger on their descriptions.
 
 ## Other backends (Codex, pi)
@@ -90,6 +95,10 @@ skills/
     references/
     agents/
   review-changes/
+    SKILL.md
+    references/
+    agents/
+  pre-pr-merge/
     SKILL.md
     references/
     agents/
