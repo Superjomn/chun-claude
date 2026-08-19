@@ -35,20 +35,54 @@ Add the local marketplace and install the plugin:
 (Or add it by its git remote once pushed.) After install, all three skills appear in the
 skill list and trigger on their descriptions.
 
+## Other backends (Codex, pi)
+
+Codex and pi read the same `<dir>/<name>/SKILL.md` format, so they can share this repo
+as the single source of truth. Run:
+
+```
+./install.sh
+```
+
+Run it from the main checkout — it refuses to install from a linked worktree, since
+`.worktrees/` paths are transient and would end up baked into machine-global config.
+
+It is convergent and re-runnable — run it again after adding, removing, or renaming a
+skill, and the entries from the previous run are pruned. It:
+
+- **Codex** — symlinks each `skills/<name>/` into `~/.codex/skills/<name>` (that path is
+  not configurable). Per-skill rather than the whole directory, so Codex's bundled
+  `~/.codex/skills/.system/` stays visible; a pre-existing real directory is skipped
+  with a warning.
+- **pi** — rewrites `~/.pi/agent/settings.json` so its `skills` array points at this
+  repo's `skills/` instead of any other chun-claude path (a fresh
+  `settings.json.before-chun-claude.bak` is written whenever the file changes).
+- **Claude** — nothing to link; the plugin loads via `marketplace.json`. The script just
+  reminds you to run `/plugin marketplace update chun-claude` if the cache is stale.
+
+Each skill also carries an `agents/openai.yaml` sidecar with Codex-only display metadata
+(display name, short description, implicit-invocation policy). Claude and pi ignore the
+`agents/` directory entirely.
+
 ## Layout
 
 ```
 .claude-plugin/
   plugin.json          # plugin manifest
   marketplace.json     # marketplace entry (source "./")
+install.sh             # mirror skills/ to Codex and pi
 skills/
   chun-markdown/
     SKILL.md
     references/        # detail docs loaded on demand
+    agents/
+      openai.yaml      # Codex-only metadata; ignored by Claude and pi
   update-design-index/
     SKILL.md
     references/
+    agents/
   graphviz-diagrams/
     SKILL.md
     references/
+    agents/
 ```
