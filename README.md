@@ -1,7 +1,7 @@
 # chun-claude
 
 Chunwei's personal Claude skill collection, packaged as a Claude Code plugin
-*marketplace*. Four skills today, growing over time.
+*marketplace*. Five skills today, growing over time.
 
 ## Skills
 
@@ -22,6 +22,9 @@ Chunwei's personal Claude skill collection, packaged as a Claude Code plugin
   for branches, commits, ranges, staged/unstaged work, and untracked files. It uses a
   fresh-context reviewer when available, validates evidence-backed findings, and remains
   review-only unless fixes are explicitly requested.
+- **[complete-report](skills/complete-report/SKILL.md)** — completes Markdown and org-mode
+  reports by scanning `<<placeholder>>` markers, proposing replacements for review, then
+  filling approved prose, tables, diagrams, code excerpts, or math.
 
 ## Install as a Claude plugin marketplace
 
@@ -36,7 +39,7 @@ Add the local marketplace and install the plugin:
 /plugin install chun-claude@chun-claude
 ```
 
-(Or add it by its git remote once pushed.) After install, all four skills appear in the
+(Or add it by its git remote once pushed.) After install, all five skills appear in the
 skill list and trigger on their descriptions.
 
 ## Other backends (Codex, pi)
@@ -92,5 +95,8 @@ skills/
   review-changes/
     SKILL.md
     references/
+    agents/
+  complete-report/
+    SKILL.md
     agents/
 ```
