@@ -1,0 +1,6 @@
+interface:
+  display_name: "Anki Card"
+  short_description: "Create copy-ready Org-mode Anki cards"
+  default_prompt: "Use $anki-card to create a copy-ready Org-mode Anki card for this term."
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Skill Test Runner"
+  short_description: "Run isolated forward tests for Codex skills"
+  default_prompt: "Use $skill-test-runner to run a target skill against this prompt and inspect its output artifacts."
+policy:
+  allow_implicit_invocation: true

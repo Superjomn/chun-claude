@@ -1,7 +1,7 @@
 # chun-claude
 
 Chunwei's personal Claude skill collection, packaged as a Claude Code plugin
-*marketplace*. Five skills today, growing over time.
+*marketplace*. Eight skills today, growing over time.
 
 ## Skills
 
@@ -25,6 +25,26 @@ Chunwei's personal Claude skill collection, packaged as a Claude Code plugin
 - **[complete-report](skills/complete-report/SKILL.md)** — completes Markdown and org-mode
   reports by scanning `<<placeholder>>` markers, proposing replacements for review, then
   filling approved prose, tables, diagrams, code excerpts, or math.
+- **[explain-with-html](skills/explain-with-html/SKILL.md)** — creates standalone,
+  responsive teaching pages that build intuition through a concrete example, a purposeful
+  diagram or figure, a bridge to formal terminology, and interaction when it genuinely
+  helps the reader test the concept.
+- **[anki-card](skills/anki-card/SKILL.md)** — creates concise, copy-ready Anki cards as
+  valid Emacs Org-mode headings. English vocabulary and phrase formats live in a dedicated
+  reference so more study domains can be added independently.
+- **[skill-test-runner](skills/skill-test-runner/SKILL.md)** — runs a target Codex skill
+  against a specific prompt in an isolated workspace, preserves the response and artifact
+  evidence, and hands semantic evaluation and optional fixes back to the parent agent.
+
+## Anki commands
+
+The Claude plugin exposes two direct English-learning commands. Each successful response
+contains one `org` code block whose contents can be pasted directly into an Org file:
+
+```
+/chun-claude:anki-vocabulary directive
+/chun-claude:anki-phrase low-hanging fruit
+```
 
 ## Install as a Claude plugin marketplace
 
@@ -39,7 +59,7 @@ Add the local marketplace and install the plugin:
 /plugin install chun-claude@chun-claude
 ```
 
-(Or add it by its git remote once pushed.) After install, all five skills appear in the
+(Or add it by its git remote once pushed.) After install, all eight skills appear in the
 skill list and trigger on their descriptions.
 
 ## Other backends (Codex, pi)
@@ -78,6 +98,9 @@ Each skill also carries an `agents/openai.yaml` sidecar with Codex-only display 
   plugin.json          # plugin manifest
   marketplace.json     # marketplace entry (source "./")
 install.sh             # mirror skills/ to Codex and pi
+commands/
+  anki-vocabulary.md   # Claude wrapper for one English word
+  anki-phrase.md       # Claude wrapper for one English phrase
 skills/
   chun-markdown/
     SKILL.md
@@ -98,5 +121,19 @@ skills/
     agents/
   complete-report/
     SKILL.md
+    agents/
+  explain-with-html/
+    SKILL.md
+    references/
+    assets/
+    agents/
+  anki-card/
+    SKILL.md
+    references/
+    agents/
+  skill-test-runner/
+    SKILL.md
+    scripts/
+    references/
     agents/
 ```
