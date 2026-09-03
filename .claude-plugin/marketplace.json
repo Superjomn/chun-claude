@@ -6,9 +6,9 @@
     {
       "name": "chun-claude",
       "source": "./",
-      "description": "Chunwei's personal Claude skill collection (chun-markdown, update-design-index, graphviz-diagrams, review-changes, complete-report, more to come).",
+      "description": "Chunwei's personal Claude skill collection (chun-markdown, update-design-index, graphviz-diagrams, review-changes, complete-report, explain-with-html, anki-card, skill-test-runner, more to come).",
       "version": "0.1.0",
-      "keywords": ["markdown", "remark", "rehype", "authoring", "design", "documentation", "docs-sync", "graphviz", "dot", "diagram", "figure", "visualization", "architecture", "transformer", "code-review", "diff", "git", "pre-commit", "pre-pr", "report", "placeholder", "org-mode"],
+      "keywords": ["markdown", "remark", "rehype", "authoring", "design", "documentation", "docs-sync", "graphviz", "dot", "diagram", "figure", "visualization", "architecture", "transformer", "code-review", "diff", "git", "pre-commit", "pre-pr", "report", "placeholder", "org-mode", "html", "explainer", "education", "interactive", "anki", "flashcards", "english", "vocabulary", "phrases", "emacs", "codex", "skill-testing", "evals", "artifacts"],
       "category": "productivity"
     }
   ]

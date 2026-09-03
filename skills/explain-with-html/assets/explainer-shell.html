@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{{DESCRIPTION}}">
+  <meta name="color-scheme" content="light">
+  <title>{{TITLE}}</title>
+  <link rel="stylesheet" href="./_explainer/explainer.css">
+  <style data-page>
+    /* Keep only concept-specific diagram styles here. */
+  </style>
+</head>
+<body class="explain-page" data-explain-brand="{{BRAND}}" data-explain-meta="intuitive visual guide">
+  <main id="top">
+    <header class="explain-hero explain-wide">
+      <div>
+        <p class="explain-eyebrow">An intuitive guide</p>
+        <h1>{{TITLE}}</h1>
+        <p class="explain-lead">{{DESCRIPTION}}</p>
+        <blockquote class="explain-goal"><strong>Goal.</strong> State what the reader will be able to predict or explain.</blockquote>
+      </div>
+    </header>
+
+    <section class="explain-section explain-wide" id="model" data-nav="Mental model">
+      <div class="explain-reading">
+        <p class="explain-section-kicker">01 · Begin with one concrete case</p>
+        <h2>Make the relationship visible</h2>
+        <p class="explain-section-intro">Reuse the same example in the visual, formal explanation, and self-check.</p>
+      </div>
+
+      <figure class="explain-figure">
+        <div class="explain-figure__bar"><span>Figure 1 · the core relationship</span><span>directly label the important change</span></div>
+        <div class="explain-figure__scroll" tabindex="0" role="group" aria-label="Scrollable concept diagram">
+          <svg viewBox="0 0 720 260" role="img" aria-labelledby="diagram-title diagram-desc">
+            <title id="diagram-title">A concrete example becomes a formal model</title>
+            <desc id="diagram-desc">Three stages connect from concrete example to visible relationship to formal model.</desc>
+            <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10Z" fill="currentColor"/></marker></defs>
+            <g fill="var(--ex-accent-soft)" stroke="var(--ex-accent)" stroke-width="2">
+              <rect x="30" y="76" width="180" height="108" rx="16"/><rect x="270" y="76" width="180" height="108" rx="16"/><rect x="510" y="76" width="180" height="108" rx="16"/>
+            </g>
+            <g fill="none" stroke="var(--ex-ink)" stroke-width="2" marker-end="url(#arrow)"><path d="M214 130H260"/><path d="M454 130H500"/></g>
+            <g fill="var(--ex-ink)" text-anchor="middle" font-family="system-ui, sans-serif"><text x="120" y="124" font-size="18" font-weight="700">Concrete</text><text x="120" y="150" font-size="15">one example</text><text x="360" y="124" font-size="18" font-weight="700">Visible</text><text x="360" y="150" font-size="15">the relationship</text><text x="600" y="124" font-size="18" font-weight="700">Formal</text><text x="600" y="150" font-size="15">names and rules</text></g>
+          </svg>
+        </div>
+        <figcaption><strong>Key idea:</strong> state the single relationship the reader should carry away.</figcaption>
+      </figure>
+
+      <aside class="explain-callout explain-reading" data-kind="boundary">
+        <strong>Boundary of the intuition.</strong> Say where the simplified model stops matching reality.
+      </aside>
+    </section>
+
+    <section class="explain-section explain-wide" id="check" data-nav="Check understanding">
+      <div class="explain-reading">
+        <p class="explain-section-kicker">02 · Let the reader predict</p>
+        <h2>Check the mental model</h2>
+        <details class="explain-check">
+          <summary>What changes if the input doubles?</summary>
+          <p>Give the answer, the reason, and the invariant that did not change.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="explain-footer">Knowledge-first explainer · generated with explain-with-html</footer>
+  <script src="./_explainer/explainer.js"></script>
+</body>
+</html>
