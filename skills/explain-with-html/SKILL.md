@@ -141,6 +141,8 @@ python3 scripts/explainer.py bundle /path/to/topic.html --output /path/to/topic.
 
 The minimal scaffold is [assets/explainer-shell.html](assets/explainer-shell.html). Prefer
 the initializer because it fills metadata and installs the matching kit version.
+The [cross-field examples](examples/cross-field/README.md) demonstrate a calculation-heavy
+explorer and a multi-component technical guide using synchronized shared assets.
 
 Keep the source understandable. Prefer semantic HTML and small named functions. Put the
 concept model in data or state once, then derive visual labels and explanatory text from it;

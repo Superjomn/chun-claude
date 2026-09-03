@@ -1,0 +1,864 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An interactive Hopper-focused guide to NVLink, NVSwitch, and NCCL for LLM training and inference.">
+  <meta name="color-scheme" content="light">
+  <title>NCCL + NVLink for LLMs — from collective to wire</title>
+  <link rel="stylesheet" href="./_explainer/explainer.css">
+  <style data-page>
+    /* Page-local aliases keep the inline SVG and NCCL diagrams readable. */
+    :root {
+      --bg: var(--ex-bg);
+      --surface: var(--ex-surface);
+      --surface-2: var(--ex-surface-2);
+      --surface-3: var(--ex-surface-3);
+      --ink: var(--ex-ink);
+      --muted: var(--ex-muted);
+      --line: var(--ex-line);
+      --line-strong: var(--ex-line-strong);
+      --hardware: var(--ex-accent);
+      --hardware-soft: var(--ex-accent-soft);
+      --software: var(--ex-mechanism);
+      --software-soft: var(--ex-mechanism-soft);
+      --network: var(--ex-boundary);
+      --network-soft: var(--ex-boundary-soft);
+      --compute: var(--ex-warning);
+      --compute-soft: var(--ex-warning-soft);
+      --danger: var(--ex-danger);
+      --danger-soft: var(--ex-danger-soft);
+      --reading: var(--ex-reading);
+      --figure: var(--ex-figure);
+      --mono: var(--ex-mono);
+    }
+
+    .hero-pills { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-top: 1.5rem; }
+    .pill {
+      padding: 0.32rem 0.68rem;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      color: var(--muted);
+      background: var(--surface);
+      font: 0.76rem/1.2 var(--mono);
+    }
+    .takeaway-line { margin: 1rem 0 0; color: var(--ink); font-size: 1.02rem; }
+    .explain-figure > .explain-figure__scroll svg { min-width: 44rem; }
+
+    .concept-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+    .concept-card {
+      padding: 1.1rem;
+      border: 1px solid var(--line);
+      border-radius: var(--ex-radius);
+      background: var(--surface);
+    }
+    .concept-card .label {
+      display: block;
+      margin-bottom: 0.55rem;
+      font: 700 0.75rem/1 var(--mono);
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+    }
+    .concept-card.hardware .label { color: var(--hardware); }
+    .concept-card.software .label { color: var(--software); }
+    .concept-card.network .label { color: var(--network); }
+    .concept-card p { margin: 0; color: var(--muted); }
+
+    .stepper-shell {
+      display: grid;
+      grid-template-columns: minmax(20rem, 0.92fr) minmax(27rem, 1.08fr);
+      gap: 1.25rem;
+      align-items: stretch;
+    }
+    .ring-panel, .buffers-panel {
+      padding: 1rem;
+      border: 1px solid var(--line);
+      border-radius: 0.7rem;
+      background: var(--surface-2);
+    }
+    .ring-panel svg { min-width: 0; }
+    .stage-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      align-items: baseline;
+      margin-bottom: 0.8rem;
+    }
+    .stage-line span { color: var(--software); font: 700 0.78rem/1.2 var(--mono); }
+    .stage-line strong { font-size: 1.05rem; }
+    .rank-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+    .rank-card {
+      min-width: 0;
+      padding: 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: 0.55rem;
+      background: var(--surface);
+    }
+    .rank-card h4 { margin: 0 0 0.45rem; color: var(--hardware); font: 700 0.78rem/1 var(--mono); }
+    .chunks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.3rem; }
+    .chunk {
+      display: grid;
+      place-items: center;
+      min-height: 2.35rem;
+      padding: 0.25rem;
+      border: 1px solid var(--line);
+      border-radius: 0.35rem;
+      color: var(--muted);
+      font: 0.72rem/1.15 var(--mono);
+      text-align: center;
+    }
+    .chunk.partial { border-style: dashed; color: var(--compute); background: var(--compute-soft); }
+    .chunk.final { border-color: var(--hardware); color: var(--hardware); background: var(--hardware-soft); }
+    .chunk.copied { border-color: var(--software); color: var(--software); background: var(--software-soft); }
+    .chunk small { display: block; font-size: 0.62rem; opacity: 0.8; }
+    .step-details {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      border: 1px solid var(--line);
+      border-radius: 0.55rem;
+      background: var(--surface);
+    }
+    .step-details p { margin: 0; }
+    .step-details .invariant { margin-top: 0.45rem; color: var(--muted); }
+    .legend { display: flex; flex-wrap: wrap; gap: 0.75rem 1.1rem; margin-top: 0.8rem; color: var(--muted); font-size: 0.8rem; }
+    .legend span::before {
+      content: "";
+      display: inline-block;
+      width: 0.7rem;
+      height: 0.7rem;
+      margin-right: 0.35rem;
+      border: 1px solid currentColor;
+      border-radius: 0.18rem;
+      vertical-align: -0.05rem;
+    }
+    .legend .partial-key { color: var(--compute); }
+    .legend .final-key { color: var(--hardware); }
+    .legend .copied-key { color: var(--software); }
+
+    .equation {
+      margin-block: 1.4rem;
+      padding: 1rem 1.2rem;
+      border: 1px solid var(--line);
+      border-radius: var(--ex-radius);
+      background: var(--surface-2);
+      font: clamp(1rem, 3vw, 1.35rem)/1.5 var(--mono);
+      text-align: center;
+    }
+    .equation .latency-term { color: var(--compute); }
+    .equation .transfer-term { color: var(--software); }
+    #payload-explorer { padding: 0; border: 0; background: transparent; }
+    .explorer-grid {
+      display: grid;
+      grid-template-columns: minmax(17rem, 0.75fr) minmax(24rem, 1.25fr);
+      gap: 1.5rem;
+      align-items: stretch;
+    }
+    .explorer-controls, .explorer-visual {
+      padding: 1.1rem;
+      border: 1px solid var(--line);
+      border-radius: var(--ex-radius);
+      background: var(--surface-2);
+    }
+    .presets { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-top: 1rem; }
+    .presets button { min-height: 2.3rem; padding: 0.4rem 0.7rem; font-size: 0.86rem; }
+    .time-stack {
+      display: flex;
+      min-height: 4.5rem;
+      overflow: hidden;
+      border: 1px solid var(--line-strong);
+      border-radius: 0.55rem;
+      background: var(--surface);
+    }
+    .time-segment {
+      display: grid;
+      place-items: center;
+      min-width: 2.3rem;
+      padding: 0.4rem;
+      color: var(--ex-on-accent);
+      font: 700 0.72rem/1.15 var(--mono);
+      text-align: center;
+      transition: width 180ms ease;
+    }
+    .time-segment.fixed { background: var(--compute); }
+    .time-segment.transfer { background: var(--software); }
+    .time-readout { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.65rem; margin-top: 0.8rem; }
+    .metric { padding: 0.65rem; border: 1px solid var(--line); border-radius: 0.45rem; background: var(--surface); }
+    .metric span { display: block; color: var(--muted); font: 0.68rem/1.2 var(--mono); text-transform: uppercase; }
+    .metric strong { display: block; margin-top: 0.25rem; font: 700 0.92rem/1.2 var(--mono); }
+    .explorer-conclusion { margin: 0.9rem 0 0; color: var(--ink); }
+    .assumption { margin-top: 0.8rem; color: var(--muted); font-size: 0.8rem; }
+
+    .lanes { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 2rem; }
+    .lane { padding: 1rem; border: 1px solid var(--line); border-radius: var(--ex-radius); background: var(--surface); }
+    .lane.training { border-top: 0.25rem solid var(--compute); }
+    .lane.inference { border-top: 0.25rem solid var(--software); }
+    .lane-head { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; margin-bottom: 1rem; }
+    .lane-head h3 { margin: 0; }
+    .lane-head span { color: var(--muted); font: 0.7rem/1.2 var(--mono); }
+    .comm-chain { display: grid; gap: 0.55rem; }
+    .comm-item {
+      position: relative;
+      padding: 0.8rem 0.85rem 0.8rem 3.1rem;
+      border: 1px solid var(--line);
+      border-radius: 0.52rem;
+      background: var(--surface-2);
+    }
+    .comm-item + .comm-item::before {
+      content: "↓";
+      position: absolute;
+      left: 1.1rem;
+      top: -0.85rem;
+      color: var(--line-strong);
+      font-family: var(--mono);
+    }
+    .comm-badge {
+      position: absolute;
+      left: 0.7rem;
+      top: 0.75rem;
+      display: grid;
+      place-items: center;
+      width: 1.75rem;
+      height: 1.75rem;
+      border: 1px solid var(--line-strong);
+      border-radius: 50%;
+      color: var(--hardware);
+      font: 700 0.68rem/1 var(--mono);
+    }
+    .comm-item strong { display: block; font-size: 0.95rem; }
+    .comm-item p { margin: 0.2rem 0 0; color: var(--muted); font-size: 0.88rem; }
+
+    .practice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; min-width: 0; margin-top: 1.5rem; }
+    .practice-card { min-width: 0; padding: 1rem; border: 1px solid var(--line); border-radius: var(--ex-radius); background: var(--surface); }
+    .practice-card h3 { color: var(--hardware); }
+    .practice-card ul { margin-bottom: 0; padding-left: 1.25rem; }
+    .decision-list { display: grid; gap: 0.8rem; margin-top: 1.5rem; }
+    .decision {
+      display: grid;
+      grid-template-columns: minmax(9rem, 0.3fr) 1fr;
+      gap: 1rem;
+      padding: 0.9rem 1rem;
+      border: 1px solid var(--line);
+      border-radius: 0.55rem;
+      background: var(--surface);
+    }
+    .decision .question { color: var(--software); font-weight: 750; }
+    .decision p { margin: 0; color: var(--muted); }
+    .myth-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem; margin-top: 1.5rem; }
+    .myth { padding: 0.9rem 1rem; border: 1px solid var(--line); border-radius: 0.55rem; background: var(--surface); }
+    .myth .wrong { color: var(--danger); font-weight: 750; }
+    .myth p { margin: 0.35rem 0 0; color: var(--muted); }
+    .takeaway { margin-top: 3rem; padding: clamp(1.2rem, 4vw, 2rem); }
+    .takeaway h2 { margin-top: 0; }
+    .takeaway ol { margin-bottom: 0; padding-left: 1.3rem; }
+
+    @media (max-width: 62rem) {
+      .concept-grid, .stepper-shell, .explorer-grid, .lanes, .practice-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 44rem) {
+      .explain-figure > .explain-figure__scroll svg { min-width: 40rem; }
+      .ring-panel svg { min-width: 0; }
+      .rank-grid, .myth-grid, .time-readout { grid-template-columns: 1fr; }
+      .decision { grid-template-columns: 1fr; gap: 0.35rem; }
+      .explain-table th, .explain-table td { min-width: 9rem; }
+    }
+  </style>
+</head>
+<body class="explain-page" data-explain-brand="NCCL × NVLink / LLM field guide" data-explain-meta="Hopper concrete · portable mental model">
+  <main id="top">
+    <header class="explain-hero explain-wide">
+      <div>
+        <p class="explain-eyebrow">From collective intent to moving bytes</p>
+        <h1>NCCL + NVLink for LLMs</h1>
+        <p class="explain-lead">NVLink is the road. NVSwitch is the junction. NCCL is the traffic planner that turns “sum these tensors” into scheduled GPU work over the available roads.</p>
+        <div class="hero-pills" aria-label="Topics covered">
+          <span class="pill">NCCL communicators</span>
+          <span class="pill">NVLink + NVSwitch</span>
+          <span class="pill">ring AllReduce</span>
+          <span class="pill">training vs inference</span>
+          <span class="pill">latency vs bandwidth</span>
+        </div>
+      </div>
+      <blockquote class="explain-goal">
+        <p><strong>Goal.</strong> After this page, you should be able to look at an LLM parallelism plan and predict which collectives appear, what hardware path they use, whether latency or bandwidth dominates, and what to measure before tuning.</p>
+      </blockquote>
+    </header>
+
+    <section class="explain-section explain-wide" id="layers" aria-labelledby="layers-heading">
+      <div class="explain-reading">
+        <p class="explain-section-kicker">01 · The separation that prevents most confusion</p>
+        <h2 id="layers-heading">One operation, four layers</h2>
+        <p class="explain-section-intro">Your model asks for an AllReduce. That sentence says nothing yet about rings, switches, or cables. Follow one call downward.</p>
+      </div>
+
+      <figure class="explain-figure">
+        <div class="explain-figure__scroll" tabindex="0" role="group" aria-label="Scrollable software-to-hardware stack diagram">
+          <svg viewBox="0 0 1040 570" role="img" aria-labelledby="stack-title stack-desc">
+            <title id="stack-title">The path from an LLM operation to the physical GPU fabric</title>
+            <desc id="stack-desc">Four horizontal layers show a tensor-parallel linear layer calling a collective API, NCCL scheduling the operation for ranks and CUDA streams, transport selection, and physical links including NVLink, PCI Express, and InfiniBand.</desc>
+            <defs>
+              <marker id="stack-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                <path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/>
+              </marker>
+            </defs>
+
+            <g font-family="system-ui, sans-serif">
+              <text x="28" y="64" fill="var(--muted)" font-size="16" font-weight="700">INTENT</text>
+              <rect x="150" y="26" width="840" height="78" rx="14" fill="var(--compute-soft)" stroke="var(--compute)" stroke-width="2"/>
+              <text x="180" y="58" fill="var(--compute)" font-size="18" font-weight="700">LLM framework</text>
+              <text x="180" y="84" fill="var(--ink)" font-size="16">“Sum the TP partial outputs, then continue the layer.”</text>
+              <rect x="760" y="44" width="194" height="42" rx="9" fill="var(--bg)" stroke="var(--compute)"/>
+              <text x="857" y="70" fill="var(--compute)" font-family="ui-monospace, monospace" font-size="14" text-anchor="middle">dist.all_reduce(x)</text>
+
+              <text x="28" y="194" fill="var(--muted)" font-size="16" font-weight="700">PLAN</text>
+              <rect x="150" y="126" width="840" height="126" rx="14" fill="var(--software-soft)" stroke="var(--software)" stroke-width="2"/>
+              <text x="180" y="160" fill="var(--software)" font-size="18" font-weight="700">NCCL</text>
+              <text x="180" y="187" fill="var(--ink)" font-size="16">A communicator fixes the participating ranks. The call is enqueued on a CUDA stream.</text>
+              <g fill="var(--bg)" stroke="var(--software)">
+                <rect x="180" y="205" width="135" height="31" rx="7"/><rect x="331" y="205" width="135" height="31" rx="7"/>
+                <rect x="482" y="205" width="135" height="31" rx="7"/><rect x="633" y="205" width="135" height="31" rx="7"/>
+              </g>
+              <g fill="var(--software)" font-family="ui-monospace, monospace" font-size="13" text-anchor="middle">
+                <text x="247" y="225">rank 0 / GPU 0</text><text x="398" y="225">rank 1 / GPU 1</text>
+                <text x="549" y="225">rank 2 / GPU 2</text><text x="700" y="225">rank 3 / GPU 3</text>
+              </g>
+              <text x="798" y="224" fill="var(--muted)" font-family="ui-monospace, monospace" font-size="13">stream 7</text>
+
+              <text x="28" y="333" fill="var(--muted)" font-size="16" font-weight="700">ROUTE</text>
+              <rect x="150" y="274" width="840" height="112" rx="14" fill="var(--network-soft)" stroke="var(--network)" stroke-width="2"/>
+              <text x="180" y="309" fill="var(--network)" font-size="18" font-weight="700">Topology-aware transport and algorithm selection</text>
+              <text x="180" y="338" fill="var(--ink)" font-size="16">NCCL chooses channels, paths, and an algorithm/protocol for this topology and message size.</text>
+              <g font-family="ui-monospace, monospace" font-size="13" text-anchor="middle">
+                <rect x="180" y="352" width="170" height="27" rx="6" fill="var(--bg)" stroke="var(--network)"/><text x="265" y="370" fill="var(--network)">ring / tree / NVLS</text>
+                <rect x="370" y="352" width="170" height="27" rx="6" fill="var(--bg)" stroke="var(--network)"/><text x="455" y="370" fill="var(--network)">P2P / SHM / NET</text>
+                <rect x="560" y="352" width="170" height="27" rx="6" fill="var(--bg)" stroke="var(--network)"/><text x="645" y="370" fill="var(--network)">Simple / LL / LL128</text>
+              </g>
+
+              <text x="28" y="477" fill="var(--muted)" font-size="16" font-weight="700">WIRE</text>
+              <g stroke-width="2">
+                <rect x="150" y="410" width="254" height="118" rx="14" fill="var(--hardware-soft)" stroke="var(--hardware)"/>
+                <rect x="428" y="410" width="254" height="118" rx="14" fill="var(--surface-2)" stroke="var(--line-strong)"/>
+                <rect x="706" y="410" width="284" height="118" rx="14" fill="var(--network-soft)" stroke="var(--network)"/>
+              </g>
+              <g font-size="17" font-weight="700" text-anchor="middle">
+                <text x="277" y="449" fill="var(--hardware)">NVLink + NVSwitch</text>
+                <text x="555" y="449" fill="var(--ink)">PCIe</text>
+                <text x="848" y="449" fill="var(--network)">NIC + InfiniBand / RoCE</text>
+              </g>
+              <g fill="var(--muted)" font-size="14" text-anchor="middle">
+                <text x="277" y="477">fast intra-node GPU fabric</text><text x="277" y="499">DGX H100: 8-GPU domain</text>
+                <text x="555" y="477">intra-node fallback</text><text x="555" y="499">or host-adjacent path</text>
+                <text x="848" y="477">inter-node scale-out</text><text x="848" y="499">GPUDirect RDMA when available</text>
+              </g>
+            </g>
+            <g fill="none" stroke="var(--muted)" stroke-width="2" marker-end="url(#stack-arrow)" vector-effect="non-scaling-stroke">
+              <path d="M570 104 V120"/><path d="M570 252 V268"/><path d="M570 386 V403"/>
+            </g>
+          </svg>
+        </div>
+        <figcaption><strong>Figure 1 — the boundary.</strong> NCCL does not mean NVLink, and NVLink does not implement a collective. NCCL can route the same collective over different transports; NVLink simply makes the intra-node path much faster.</figcaption>
+      </figure>
+
+      <div class="concept-grid">
+        <article class="concept-card hardware">
+          <span class="label">NVLink · physical link</span>
+          <h3>GPU memory can cross directly</h3>
+          <p>A high-bandwidth, cache-coherent-or-P2P-capable link between NVIDIA processors. It is a hardware capability, not an API and not a synchronization contract.</p>
+        </article>
+        <article class="concept-card network">
+          <span class="label">NVSwitch · fabric</span>
+          <h3>Many links become one domain</h3>
+          <p>Switch silicon connects GPUs so traffic need not follow a sparse point-to-point wiring pattern. On DGX H100, eight GPUs participate in one NVSwitch fabric.</p>
+        </article>
+        <article class="concept-card software">
+          <span class="label">NCCL · library</span>
+          <h3>Collective intent becomes kernels</h3>
+          <p>NCCL manages communicators, rank order, topology discovery, algorithms, protocols, and CUDA-stream-ordered launches across one or many nodes.</p>
+        </article>
+      </div>
+
+      <aside class="explain-callout explain-reading" data-kind="takeaway">
+        <strong>Hopper number, carefully stated.</strong>
+        <p>An H100 SXM GPU exposes up to <strong>900 GB/s aggregate bidirectional NVLink bandwidth per GPU</strong>. That is not 900 GB/s in one direction between an arbitrary pair, and it is not the application-level AllReduce bandwidth. Protocol overhead, algorithmic traffic, link sharing, and topology all sit between the spec and your measurement.</p>
+      </aside>
+      <aside class="explain-callout explain-reading" data-kind="boundary">
+        <strong>Later-generation contrast, not a new mental model.</strong>
+        <p>Blackwell's fifth-generation NVLink raises the published per-GPU figure to <strong>1.8 TB/s</strong> and can extend one NVLink domain to 72 GPUs in NVL72 systems. The bandwidth and domain size change; the four layers above—framework, NCCL, transport, fabric—do not.</p>
+      </aside>
+    </section>
+
+    <section class="explain-section explain-wide" id="ring" aria-labelledby="ring-heading">
+      <div class="explain-reading">
+        <p class="explain-section-kicker">02 · Trace one collective</p>
+        <h2 id="ring-heading">AllReduce is two simpler motions</h2>
+        <p class="explain-section-intro">Four ranks each start with four chunks. A ring first reduces each chunk onto one owner, then circulates the finished chunks until every rank has the full sum.</p>
+      </div>
+
+      <div class="equation explain-reading" aria-label="AllReduce decomposition">AllReduce = <span class="latency-term">ReduceScatter</span> + <span class="transfer-term">AllGather</span></div>
+
+      <figure class="explain-figure">
+        <explain-stepper id="ring-stepper" data-controller="ring-allreduce">
+        <div class="stepper-shell">
+          <div class="ring-panel">
+            <div class="stage-line"><strong id="stage-title" data-step-title>Initial state</strong><span id="stage-counter" data-step-count>Stage 0 of 6</span></div>
+            <svg viewBox="0 0 440 390" role="img" aria-labelledby="ring-svg-title ring-svg-desc">
+              <title id="ring-svg-title">Four ranks connected in a clockwise ring</title>
+              <desc id="ring-svg-desc">Rank zero, one, two, and three form a clockwise communication ring. At each active stage all ranks simultaneously send one chunk to the next rank.</desc>
+              <defs>
+                <marker id="ring-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                  <path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/>
+                </marker>
+              </defs>
+              <g id="ring-edges" fill="none" stroke="var(--line-strong)" stroke-width="4" marker-end="url(#ring-arrow)" vector-effect="non-scaling-stroke">
+                <path d="M245 68 C330 75 365 113 372 168"/>
+                <path d="M372 222 C362 299 320 326 245 330"/>
+                <path d="M195 330 C115 326 80 290 68 222"/>
+                <path d="M68 168 C80 102 120 74 195 68"/>
+              </g>
+              <g fill="var(--surface)" stroke="var(--hardware)" stroke-width="2">
+                <circle cx="220" cy="65" r="43"/><circle cx="375" cy="195" r="43"/>
+                <circle cx="220" cy="333" r="43"/><circle cx="65" cy="195" r="43"/>
+              </g>
+              <g fill="var(--hardware)" font-family="ui-monospace, monospace" font-size="16" font-weight="700" text-anchor="middle">
+                <text x="220" y="61">R0</text><text x="375" y="191">R1</text><text x="220" y="329">R2</text><text x="65" y="191">R3</text>
+              </g>
+              <g fill="var(--muted)" font-family="ui-monospace, monospace" font-size="12" text-anchor="middle">
+                <text x="220" y="81">GPU 0</text><text x="375" y="211">GPU 1</text><text x="220" y="349">GPU 2</text><text x="65" y="211">GPU 3</text>
+              </g>
+              <g id="packet-labels" fill="var(--software)" font-family="ui-monospace, monospace" font-size="12" font-weight="700" text-anchor="middle">
+                <text id="send-0" x="313" y="105"></text><text id="send-1" x="314" y="291"></text>
+                <text id="send-2" x="126" y="291"></text><text id="send-3" x="126" y="105"></text>
+              </g>
+              <text x="220" y="181" fill="var(--ink)" font-family="system-ui, sans-serif" font-size="18" font-weight="700" text-anchor="middle">clockwise ring</text>
+              <text id="ring-center-phase" x="220" y="207" fill="var(--muted)" font-family="ui-monospace, monospace" font-size="13" text-anchor="middle">no traffic yet</text>
+            </svg>
+          </div>
+
+          <div class="buffers-panel">
+            <div class="stage-line"><strong>Each rank's local buffer</strong><span>chunks c0 · c1 · c2 · c3</span></div>
+            <div class="rank-grid" id="rank-grid" aria-label="Rank buffers"><article class="rank-card"><h4>R0 · GPU 0</h4><div class="chunks"><span class="chunk" title="chunk 0; contributors 0"><small>c0</small>1</span><span class="chunk" title="chunk 1; contributors 0"><small>c1</small>2</span><span class="chunk" title="chunk 2; contributors 0"><small>c2</small>3</span><span class="chunk" title="chunk 3; contributors 0"><small>c3</small>4</span></div></article><article class="rank-card"><h4>R1 · GPU 1</h4><div class="chunks"><span class="chunk" title="chunk 0; contributors 1"><small>c0</small>2</span><span class="chunk" title="chunk 1; contributors 1"><small>c1</small>4</span><span class="chunk" title="chunk 2; contributors 1"><small>c2</small>6</span><span class="chunk" title="chunk 3; contributors 1"><small>c3</small>8</span></div></article><article class="rank-card"><h4>R2 · GPU 2</h4><div class="chunks"><span class="chunk" title="chunk 0; contributors 2"><small>c0</small>3</span><span class="chunk" title="chunk 1; contributors 2"><small>c1</small>6</span><span class="chunk" title="chunk 2; contributors 2"><small>c2</small>9</span><span class="chunk" title="chunk 3; contributors 2"><small>c3</small>12</span></div></article><article class="rank-card"><h4>R3 · GPU 3</h4><div class="chunks"><span class="chunk" title="chunk 0; contributors 3"><small>c0</small>4</span><span class="chunk" title="chunk 1; contributors 3"><small>c1</small>8</span><span class="chunk" title="chunk 2; contributors 3"><small>c2</small>12</span><span class="chunk" title="chunk 3; contributors 3"><small>c3</small>16</span></div></article></div>
+            <div class="legend" aria-label="Chunk status legend">
+              <span class="partial-key">partial sum</span>
+              <span class="final-key">final owner</span>
+              <span class="copied-key">final copy received</span>
+            </div>
+            <div class="step-details" aria-live="polite" aria-atomic="true">
+              <p id="step-action" data-step-action><strong>Action:</strong> Each rank holds its own contribution.</p>
+              <p class="invariant" id="step-invariant" data-step-invariant><strong>Invariant:</strong> No data has crossed the ring.</p>
+            </div>
+            <div class="explain-controls" data-step-controls>
+              <button id="step-back" class="secondary" data-step-back type="button">← Back</button>
+              <button id="step-next" data-step-next type="button">Next →</button>
+              <button id="step-reset" class="secondary" data-step-reset type="button">Reset</button>
+            </div>
+          </div>
+        </div>
+        </explain-stepper>
+        <figcaption><strong>Figure 2 — a six-step ring for four ranks.</strong> The values are real: rank <em>r</em> contributes <code>(r+1) × (chunk+1)</code>, so the final chunks are <code>[10, 20, 30, 40]</code>. Dashed amber cells are partial sums; green and cyan cells are complete.</figcaption>
+      </figure>
+
+      <div class="explain-reading">
+        <h3>Why ring bandwidth is good</h3>
+        <p>Every rank sends and receives simultaneously, and the tensor is chunked so all links stay busy. For an <em>N</em>-rank point-to-point AllReduce with payload <em>S</em> per rank, the normalized bus traffic is:</p>
+        <div class="equation">traffic per rank ≈ 2 × (N − 1) / N × S</div>
+        <p>At <code>N=4</code>, that is <code>1.5 × S</code>; at <code>N=8</code>, <code>1.75 × S</code>. This is why <strong>algorithm bandwidth</strong> (<code>S / time</code>) and <strong>bus bandwidth</strong> (algorithm bandwidth adjusted for collective traffic) are different numbers in <code>nccl-tests</code>.</p>
+
+        <div class="explain-table">
+          <table>
+            <caption>Ring and tree answer different bottlenecks; NCCL may choose other algorithms too.</caption>
+            <thead><tr><th scope="col">Property</th><th scope="col">Ring</th><th scope="col">Tree</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Communication steps</th><td>Grows roughly with <code>N</code></td><td>Grows roughly with <code>log₂N</code></td></tr>
+              <tr><th scope="row">Strength</th><td>Streams large tensors efficiently; keeps links busy</td><td>Shorter dependency depth for small, latency-sensitive messages</td></tr>
+              <tr><th scope="row">Typical pressure</th><td>Bandwidth and topology utilization</td><td>Per-step latency and fan-in/fan-out behavior</td></tr>
+              <tr><th scope="row">Best practice</th><td colspan="2">Let NCCL tune first. Force an algorithm only for a measured experiment on your exact topology and workload.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <aside class="explain-callout" data-kind="warning">
+          <strong>Collective calls are a distributed contract.</strong>
+          <p>Every participating rank must issue matching operations with compatible count, datatype, reduction, and ordering. A divergent branch does not merely return a friendly error; it can hang, crash, or corrupt data. The call is then executed asynchronously according to the CUDA stream's ordering.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="explain-section explain-wide" id="cost" aria-labelledby="cost-heading">
+      <div class="explain-reading">
+        <p class="explain-section-kicker">03 · Change one variable</p>
+        <h2 id="cost-heading">Payload size changes the tuning problem</h2>
+        <p class="explain-section-intro">A collective pays a fixed launch/synchronization component plus a size-dependent transfer component. Move the slider and watch which term owns the wall time.</p>
+      </div>
+
+      <div class="equation explain-reading"><span class="latency-term">time ≈ fixed overhead</span> + <span class="transfer-term">collective traffic / effective bandwidth</span></div>
+
+      <figure class="explain-figure">
+        <explain-explorer id="payload-explorer" data-controller="payload-cost">
+        <div class="explorer-grid">
+          <div class="explorer-controls">
+            <div class="explain-control">
+              <label for="payload-slider">Payload per rank: <output id="payload-output" for="payload-slider" data-bind="payloadLabel">32 KiB</output></label>
+              <input id="payload-slider" name="payload" type="range" min="0" max="11" value="3" step="1">
+            </div>
+            <div class="presets" aria-label="Representative payload presets">
+              <button id="decode-preset" class="secondary" type="button" data-preset='{"payload":3}'>Decode-like · 32 KiB</button>
+              <button id="prefill-preset" class="secondary" type="button" data-preset='{"payload":10}'>Prefill/train · 16 MiB</button>
+            </div>
+            <p class="assumption">Illustrative model: 8-rank ring, 5 μs fixed cost, 450 GB/s effective bus bandwidth. These are teaching assumptions, not an H100 benchmark or an NCCL threshold.</p>
+          </div>
+
+          <div class="explorer-visual">
+            <div class="time-stack" role="img" aria-labelledby="time-chart-title time-chart-desc">
+              <span class="time-segment fixed" id="fixed-segment" data-bind-style="width:fixedWidth"><span>fixed<br><span id="fixed-percent" data-bind="fixedPercent">97.5%</span></span></span>
+              <span class="time-segment transfer" id="transfer-segment" data-bind-style="width:transferWidth"><span>bytes / BW<br><span id="transfer-percent" data-bind="transferPercent">2.5%</span></span></span>
+            </div>
+            <span id="time-chart-title" class="mono" style="display:block;margin-top:.7rem;color:var(--ink);font-weight:700">Illustrative collective time breakdown</span>
+            <span id="time-chart-desc" style="display:block;color:var(--muted);font-size:.86rem">Fixed overhead dominates at small payloads; transfer time dominates at large payloads.</span>
+            <div class="time-readout">
+              <div class="metric"><span>Fixed</span><strong id="fixed-time">5.00 μs</strong></div>
+              <div class="metric"><span>Transfer</span><strong id="transfer-time" data-bind="transferTime">0.13 μs</strong></div>
+              <div class="metric"><span>Total</span><strong id="total-time" data-bind="totalTime">5.13 μs</strong></div>
+            </div>
+            <p class="explorer-conclusion" id="payload-conclusion" data-bind="conclusion" aria-live="polite">At 32 KiB, launch and coordination dominate. Making the link faster barely changes total latency; reducing launches or fusing work attacks the larger term.</p>
+          </div>
+        </div>
+        </explain-explorer>
+        <figcaption><strong>Figure 3 — the optimization flips.</strong> Decode often emits small per-token TP collectives; training and prefill operate on many tokens and tend to create larger payloads. Always measure the real tensor shapes—the phase name alone is not a guarantee.</figcaption>
+      </figure>
+
+      <div class="explain-reading">
+        <div class="explain-table">
+          <table>
+            <caption>What to optimize after the measurement tells you which term dominates.</caption>
+            <thead><tr><th scope="col">Observed regime</th><th scope="col">Profiler signature</th><th scope="col">Useful levers</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Latency-bound</th><td>Short NCCL kernels, gaps or barriers comparable to transfer time, low bus utilization</td><td>Fuse adjacent work, issue fewer collectives, overlap safely, CUDA Graphs, validated custom small-message kernels</td></tr>
+              <tr><th scope="row">Bandwidth-bound</th><td>Long NCCL kernels, bus bandwidth near the system baseline, time grows linearly with bytes</td><td>Keep traffic on NVLink, choose better sharding, reduce precision/bytes where numerically safe, exploit NCCL/NVLS tuning selected for the topology</td></tr>
+              <tr><th scope="row">Straggler-bound</th><td>Most ranks wait before or inside the collective</td><td>Fix load imbalance, skewed MoE routing, host jitter, slow links, or rank placement before micro-tuning NCCL</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="explain-section explain-wide" id="llm-map" aria-labelledby="llm-heading">
+      <div class="explain-reading">
+        <p class="explain-section-kicker">04 · Put the collectives back into the model</p>
+        <h2 id="llm-heading">Where communication enters an LLM</h2>
+        <p class="explain-section-intro">Parallelism creates a boundary; the collective repairs the view of data across that boundary. Training and inference reuse the same primitives at different shapes and frequencies.</p>
+      </div>
+
+      <div class="lanes" role="group" aria-label="Training and inference communication maps">
+        <article class="lane training">
+          <div class="lane-head"><h3>Training</h3><span>many tokens · forward + backward</span></div>
+          <div class="comm-chain">
+            <div class="comm-item"><span class="comm-badge">DP</span><strong>Gradient synchronization</strong><p><b>AllReduce</b>, or ReduceScatter with sharded optimizer state. Every replica must agree on the update.</p></div>
+            <div class="comm-item"><span class="comm-badge">TP</span><strong>Tensor-parallel layer boundaries</strong><p><b>AllReduce / AllGather / ReduceScatter</b> reconnect matrix shards in forward and backward passes.</p></div>
+            <div class="comm-item"><span class="comm-badge">SP</span><strong>Sequence-parallel activations</strong><p><b>ReduceScatter</b> leaves activations sharded by tokens; <b>AllGather</b> reconstructs them where a later operation needs the full sequence view.</p></div>
+            <div class="comm-item"><span class="comm-badge">EP</span><strong>MoE token routing</strong><p><b>AllToAll</b> dispatches tokens to expert owners and returns the expert outputs.</p></div>
+            <div class="comm-item"><span class="comm-badge">PP</span><strong>Pipeline stage handoff</strong><p><b>Send/Recv</b> transfers activations and gradients between adjacent stages.</p></div>
+          </div>
+        </article>
+
+        <article class="lane inference">
+          <div class="lane-head"><h3>Inference</h3><span>prefill ≠ decode</span></div>
+          <div class="comm-chain">
+            <div class="comm-item"><span class="comm-badge">TP</span><strong>Per-layer partial outputs</strong><p><b>AllReduce</b> appears after row-parallel attention/MLP projections—often repeatedly in every decoder layer.</p></div>
+            <div class="comm-item"><span class="comm-badge">PF</span><strong>Prefill</strong><p>Many input tokens create larger tensors. Communication is more likely to expose bandwidth and overlap opportunities.</p></div>
+            <div class="comm-item"><span class="comm-badge">DC</span><strong>Decode</strong><p>One new token per sequence makes collectives smaller and more frequent. Launch and synchronization latency become visible.</p></div>
+            <div class="comm-item"><span class="comm-badge">EP</span><strong>MoE and distributed serving</strong><p><b>AllToAll</b> routes tokens; Broadcast or Send/Recv can move weights, KV blocks, or stage outputs depending on architecture.</p></div>
+          </div>
+        </article>
+      </div>
+
+      <aside class="explain-callout explain-reading" data-kind="boundary">
+        <strong>The placement rule follows directly.</strong>
+        <p>Put the most frequent, highest-volume communicator—usually tensor parallelism—inside one NVLink/NVSwitch domain when possible. Crossing nodes changes the wire from NVLink to NICs and the scale-out fabric, even though the framework still calls the same collective.</p>
+      </aside>
+    </section>
+
+    <section class="explain-section explain-wide" id="practice" aria-labelledby="practice-heading">
+      <div class="explain-reading">
+        <p class="explain-section-kicker">05 · A compact field guide</p>
+        <h2 id="practice-heading">Measure in this order</h2>
+        <p class="explain-section-intro">The safest NCCL tuning workflow removes system mistakes before it changes algorithms.</p>
+      </div>
+
+      <div class="decision-list">
+        <div class="decision"><div class="question">1 · Is the topology healthy?</div><p>Inspect <code>nvidia-smi topo -m</code>. Confirm the intended ranks share NVLink paths and that process placement matches the communicator you designed.</p></div>
+        <div class="decision"><div class="question">2 · What is the baseline?</div><p>Run the matching <code>nccl-tests</code> operation across the same GPUs/nodes and sweep sizes. Compare latency for small messages and <code>busbw</code> for large ones.</p></div>
+        <div class="decision"><div class="question">3 · What does NCCL select?</div><p>Use <code>NCCL_DEBUG=INFO</code> and targeted subsystems such as <code>INIT</code>, <code>GRAPH</code>, <code>TUNING</code>, or <code>NVLS</code> for a diagnostic run.</p></div>
+        <div class="decision"><div class="question">4 · Where is wall time lost?</div><p>Profile the application. Separate communication duration from waiting on a slow rank, and separate prefill shapes from decode shapes.</p></div>
+        <div class="decision"><div class="question">5 · Which term can move?</div><p>Change topology or bytes for bandwidth problems; change launch count, dependencies, fusion, or overlap for latency problems. Re-measure end to end.</p></div>
+      </div>
+
+      <div class="practice-grid">
+        <article class="practice-card">
+          <h3>The smallest PyTorch contact</h3>
+          <div class="explain-code"><pre><code># launch: torchrun --nproc-per-node=8 demo.py
+import os
+import torch
+import torch.distributed as dist
+
+dist.init_process_group("nccl")
+local_rank = int(os.environ["LOCAL_RANK"])
+torch.cuda.set_device(local_rank)
+
+x = torch.tensor([dist.get_rank() + 1.0], device="cuda")
+dist.all_reduce(x, op=dist.ReduceOp.SUM)
+torch.cuda.synchronize()
+print(dist.get_rank(), x.item())  # every rank prints 36.0</code></pre></div>
+          <p>The Python call selects NCCL as the backend. NCCL enqueues GPU work; the explicit synchronize above is only to make this tiny demonstration's print deterministic.</p>
+        </article>
+
+        <article class="practice-card">
+          <h3>Topology and baseline</h3>
+          <div class="explain-code"><pre><code># What paths connect the GPUs?
+nvidia-smi topo -m
+
+# Single-node, 8 GPUs; sweep 8 B → 128 MiB
+./build/all_reduce_perf -b 8 -e 128M -f 2 -g 8
+
+# One diagnostic run—not a permanent production setting
+NCCL_DEBUG=INFO NCCL_DEBUG_SUBSYS=INIT,GRAPH,TUNING \
+  torchrun --nproc-per-node=8 demo.py</code></pre></div>
+          <p>Read <code>time</code> at the small end and <code>busbw</code> at the large end. Compare against a known-good baseline for the same system, not a marketing peak with different units.</p>
+        </article>
+      </div>
+
+      <div class="explain-reading">
+        <h3>Best practices that survive versions</h3>
+        <ul>
+          <li><strong>Start from NCCL defaults.</strong> Its tuner sees topology and message size. Forced <code>NCCL_ALGO</code>, <code>NCCL_PROTO</code>, or channel counts can age badly across NCCL and hardware generations.</li>
+          <li><strong>Preserve stream dependencies.</strong> A NCCL call is ordered on the CUDA stream you give it; overlap needs explicit, correct dependencies rather than hopeful use of multiple streams.</li>
+          <li><strong>Profile phases separately.</strong> Prefill, decode, forward, backward, and optimizer steps do not share one representative message size.</li>
+          <li><strong>Fuse only across a real boundary.</strong> AllReduce + residual + RMSNorm fusion helps because it removes launches and intermediate HBM traffic. It does not make the physical link faster.</li>
+          <li><strong>Treat custom collectives as topology-specific kernels.</strong> A one-shot NVLink AllReduce may beat NCCL for small, intra-node messages and lose for large messages or unsupported placement.</li>
+          <li><strong>Fix imbalance before transport knobs.</strong> A collective exposes the slowest rank. MoE routing skew or CPU launch jitter can masquerade as “slow NCCL.”</li>
+        </ul>
+
+        <h3>Common misconceptions</h3>
+        <div class="myth-grid">
+          <div class="myth"><span class="wrong">“NCCL is the network.”</span><p>NCCL is the communication library. It selects and drives transports such as NVLink P2P, PCIe/shared memory paths, or a scale-out network.</p></div>
+          <div class="myth"><span class="wrong">“NVSwitch gives shared HBM.”</span><p>Each GPU still owns its memory. NVSwitch makes peer access richly connected; software still moves and synchronizes data.</p></div>
+          <div class="myth"><span class="wrong">“900 GB/s means my AllReduce should report 900.”</span><p>The spec is aggregate bidirectional per-GPU link bandwidth. Collective traffic factors and protocol efficiency separate it from algorithm bandwidth.</p></div>
+          <div class="myth"><span class="wrong">“More streams guarantee overlap.”</span><p>Dependencies, resource contention, NCCL kernel behavior, and available independent compute determine overlap. Verify the timeline.</p></div>
+          <div class="myth"><span class="wrong">“A faster link fixes decode latency.”</span><p>For tiny payloads, fixed launch and coordination costs can dominate. The payload explorer shows why bandwidth may be the smaller term.</p></div>
+          <div class="myth"><span class="wrong">“Environment knobs are universal recipes.”</span><p>NCCL's own documentation warns that debugging overrides can become suboptimal or unsafe when retained in production.</p></div>
+        </div>
+
+        <h3>Continue in this notebook</h3>
+        <ul>
+          <li><a href="comm-introduction.md">Communication primitives in large-scale LLM inference</a> — collective vocabulary and cost models.</li>
+          <li><a href="comm-overlap.md">MoE communication/compute overlap</a> — stream/event pipelining and when overlap pays.</li>
+          <li><a href="trtllm-allreduce-rmsnorm-fusion.md">AllReduce + RMSNorm fusion in TensorRT-LLM</a> — why small-message custom kernels and fused epilogues matter.</li>
+          <li><a href="gpu-basics-for-llm.html">Inside the GPU</a> — the companion field guide for SMs, memory, and performance bounds.</li>
+        </ul>
+
+        <h3>Primary references</h3>
+        <ol class="explain-sources">
+          <li><a href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/collectives.html">NCCL 2.31 collective semantics</a> — operation definitions and the requirement that ranks call matching collectives.</li>
+          <li><a href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/streams.html">NCCL CUDA stream semantics</a> — enqueue and asynchronous execution behavior.</li>
+          <li><a href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/env.html">NCCL environment variables</a> — topology/debug controls and the warning against retaining experimental overrides.</li>
+          <li><a href="https://github.com/NVIDIA/nccl-tests/blob/master/doc/PERFORMANCE.md">NVIDIA nccl-tests performance guide</a> — algorithm bandwidth, bus bandwidth, and collective correction factors.</li>
+          <li><a href="https://docs.nvidia.com/dgx/dgxh100-user-guide/introduction-to-dgxh100.html">DGX H100/H200 system guide</a> — the eight-GPU NVSwitch system and 900 GB/s per-GPU figure.</li>
+          <li><a href="https://www.nvidia.com/en-us/data-center/nvlink/">NVIDIA NVLink specifications</a> — generation comparison and the Blackwell NVLink/NVL72 figures.</li>
+        </ol>
+      </div>
+
+      <section class="takeaway explain-reading explain-callout" data-kind="takeaway" aria-labelledby="takeaway-heading">
+        <h2 id="takeaway-heading">Keep this mental model</h2>
+        <ol>
+          <li><strong>The model creates a boundary.</strong> DP, TP, EP, and PP each split different data.</li>
+          <li><strong>The collective repairs the distributed view.</strong> AllReduce, AllGather, ReduceScatter, AllToAll, or Send/Recv expresses what must become visible where.</li>
+          <li><strong>NCCL schedules the repair.</strong> Communicators, topology, algorithms, protocols, and CUDA streams turn intent into GPU work.</li>
+          <li><strong>The fabric moves the bytes.</strong> NVLink/NVSwitch inside the domain; NICs and a scale-out network between nodes.</li>
+          <li><strong>The payload picks the fight.</strong> Small means latency; large means bandwidth—until a straggler becomes the real bottleneck.</li>
+        </ol>
+      </section>
+    </section>
+  </main>
+
+  <footer class="explain-footer">
+    Standalone field guide · Hopper concrete, generation-portable reasoning · factual references checked against NVIDIA documentation available in September 2026
+  </footer>
+
+  <script src="./_explainer/explainer.js"></script>
+  <script>
+    const rankCount = 4;
+    const initialBuffers = Array.from({ length: rankCount }, (_, rank) =>
+      Array.from({ length: rankCount }, (_, chunk) => ({
+        value: (rank + 1) * (chunk + 1),
+        contributors: [rank],
+        status: 'local'
+      }))
+    );
+
+    function cloneBuffers(buffers) {
+      return buffers.map(rank => rank.map(chunk => ({
+        value: chunk.value,
+        contributors: [...chunk.contributors],
+        status: chunk.status
+      })));
+    }
+
+    function makeAllReduceStages() {
+      const stages = [{
+        phase: 'Initial state',
+        center: 'no traffic yet',
+        sends: ['', '', '', ''],
+        buffers: cloneBuffers(initialBuffers),
+        action: 'Each rank holds its own contribution.',
+        invariant: 'No data has crossed the ring; every cell contains one contributor.'
+      }];
+      let buffers = cloneBuffers(initialBuffers);
+
+      for (let step = 0; step < rankCount - 1; step += 1) {
+        const before = cloneBuffers(buffers);
+        const sends = [];
+        for (let rank = 0; rank < rankCount; rank += 1) {
+          const sendChunk = (rank - step + rankCount) % rankCount;
+          const recvChunk = (rank - step - 1 + rankCount) % rankCount;
+          const previousRank = (rank - 1 + rankCount) % rankCount;
+          const incoming = before[previousRank][recvChunk];
+          const current = buffers[rank][recvChunk];
+          current.value += incoming.value;
+          current.contributors = [...new Set([...current.contributors, ...incoming.contributors])].sort();
+          current.status = current.contributors.length === rankCount ? 'final' : 'partial';
+          sends[rank] = `c${sendChunk} →`;
+        }
+        stages.push({
+          phase: `ReduceScatter · step ${step + 1} of 3`,
+          center: 'reduce one incoming chunk',
+          sends,
+          buffers: cloneBuffers(buffers),
+          action: `Every rank sends one chunk clockwise; the receiver adds it into chunk c${(rankCount - step - 1) % rankCount} relative to its own position.`,
+          invariant: step === rankCount - 2
+            ? 'Each final chunk now exists exactly once: c0 on R3, c1 on R0, c2 on R1, c3 on R2.'
+            : `Each traveling partial now contains ${step + 2} of 4 rank contributions.`
+        });
+      }
+
+      for (let step = 0; step < rankCount - 1; step += 1) {
+        const before = cloneBuffers(buffers);
+        const sends = [];
+        for (let rank = 0; rank < rankCount; rank += 1) {
+          const sendChunk = (rank + 1 - step + rankCount) % rankCount;
+          const recvChunk = (rank - step + rankCount) % rankCount;
+          const previousRank = (rank - 1 + rankCount) % rankCount;
+          buffers[rank][recvChunk] = {
+            value: before[previousRank][recvChunk].value,
+            contributors: [...before[previousRank][recvChunk].contributors],
+            status: 'copied'
+          };
+          sends[rank] = `c${sendChunk} →`;
+        }
+        stages.push({
+          phase: `AllGather · step ${step + 1} of 3`,
+          center: 'forward a finished chunk',
+          sends,
+          buffers: cloneBuffers(buffers),
+          action: 'Every rank forwards one already-reduced chunk; receivers copy it without more arithmetic.',
+          invariant: step === rankCount - 2
+            ? 'Every rank now holds the identical fully reduced tensor [10, 20, 30, 40].'
+            : `Every rank has ${step + 2} complete chunks and forwards the newest one next.`
+        });
+      }
+      return stages;
+    }
+
+    Explainer.register('ring-allreduce', (root, { stepper }) => {
+      const allReduceStages = makeAllReduceStages();
+
+      function chunkClass(chunk) {
+        if (chunk.status === 'final') return 'chunk final';
+        if (chunk.status === 'copied') return 'chunk copied';
+        if (chunk.status === 'partial') return 'chunk partial';
+        return 'chunk';
+      }
+
+      stepper(root, {
+        stages: allReduceStages,
+        render(stage, api) {
+          api.text('title', stage.phase);
+          api.text('count', `Stage ${api.index} of ${api.count - 1}`);
+          root.querySelector('#ring-center-phase').textContent = stage.center;
+          stage.sends.forEach((label, rank) => {
+            root.querySelector(`#send-${rank}`).textContent = label;
+          });
+          api.part('action').innerHTML = `<strong>Action:</strong> ${stage.action}`;
+          api.part('invariant').innerHTML = `<strong>Invariant:</strong> ${stage.invariant}`;
+          root.querySelector('#rank-grid').innerHTML = stage.buffers.map((buffer, rank) => `
+            <article class="rank-card">
+              <h4>R${rank} · GPU ${rank}</h4>
+              <div class="chunks">
+                ${buffer.map((chunk, index) => `
+                  <span class="${chunkClass(chunk)}" title="chunk ${index}; contributors ${chunk.contributors.join(', ')}">
+                    <small>c${index}</small>${chunk.value}
+                  </span>`).join('')}
+              </div>
+            </article>`).join('');
+        }
+      });
+    });
+
+    const payloads = [
+      { bytes: 4 * 1024, label: '4 KiB' },
+      { bytes: 8 * 1024, label: '8 KiB' },
+      { bytes: 16 * 1024, label: '16 KiB' },
+      { bytes: 32 * 1024, label: '32 KiB' },
+      { bytes: 64 * 1024, label: '64 KiB' },
+      { bytes: 128 * 1024, label: '128 KiB' },
+      { bytes: 256 * 1024, label: '256 KiB' },
+      { bytes: 512 * 1024, label: '512 KiB' },
+      { bytes: 1024 * 1024, label: '1 MiB' },
+      { bytes: 4 * 1024 * 1024, label: '4 MiB' },
+      { bytes: 16 * 1024 * 1024, label: '16 MiB' },
+      { bytes: 64 * 1024 * 1024, label: '64 MiB' }
+    ];
+    function formatMicroseconds(value) {
+      return value < 100 ? `${value.toFixed(2)} μs` : `${value.toFixed(1)} μs`;
+    }
+
+    Explainer.register('payload-cost', (root, { explorer }) => {
+      const fixedUs = 5;
+      const effectiveBusBytesPerSecond = 450e9;
+      const trafficFactor = 1.75;
+
+      explorer(root, {
+        derive({ payload: payloadIndex }) {
+          const payload = payloads[payloadIndex];
+          const transferUs = payload.bytes * trafficFactor / effectiveBusBytesPerSecond * 1e6;
+          const totalUs = fixedUs + transferUs;
+          const fixedShare = fixedUs / totalUs * 100;
+          const transferShare = 100 - fixedShare;
+          let conclusion;
+
+          if (fixedShare >= 70) {
+            conclusion = `At ${payload.label}, launch and coordination dominate. Making the link faster barely changes total latency; reducing launches or fusing work attacks the larger term.`;
+          } else if (transferShare >= 70) {
+            conclusion = `At ${payload.label}, moving bytes dominates. Topology, effective bandwidth, payload precision, and sharding now have the largest leverage.`;
+          } else {
+            conclusion = `At ${payload.label}, neither term is safely ignorable. Measure end to end before choosing a latency-only or bandwidth-only optimization.`;
+          }
+
+          return {
+            payloadLabel: payload.label,
+            fixedWidth: `${fixedShare}%`,
+            transferWidth: `${transferShare}%`,
+            fixedPercent: `${fixedShare.toFixed(1)}%`,
+            transferPercent: `${transferShare.toFixed(1)}%`,
+            transferTime: formatMicroseconds(transferUs),
+            totalTime: formatMicroseconds(totalUs),
+            conclusion
+          };
+        }
+      });
+    });
+  </script>
+</body>
+</html>
