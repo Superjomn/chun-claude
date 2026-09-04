@@ -28,7 +28,8 @@ Chunwei's personal Claude skill collection, packaged as a Claude Code plugin
 - **[explain-with-html](skills/explain-with-html/SKILL.md)** — creates standalone,
   responsive teaching pages that build intuition through a concrete example, a purposeful
   diagram or figure, a bridge to formal terminology, and interaction when it genuinely
-  helps the reader test the concept.
+  helps the reader test the concept. Complete NCCL and quantization pages are included as
+  [shared-kit examples](skills/explain-with-html/examples/cross-field/README.md).
 - **[anki-card](skills/anki-card/SKILL.md)** — creates concise, copy-ready Anki cards as
   valid Emacs Org-mode headings. English vocabulary and phrase formats live in a dedicated
   reference so more study domains can be added independently.
@@ -126,6 +127,7 @@ skills/
     SKILL.md
     references/
     assets/
+    examples/
     agents/
   anki-card/
     SKILL.md
