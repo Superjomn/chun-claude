@@ -1,6 +1,6 @@
 ---
 name: explain-with-html
-description: Create or revise standalone HTML teaching pages that explain concepts intuitively with purposeful diagrams, worked examples, lightweight interaction, and accessible responsive styling. Use for visual explainers, interactive concept guides, and educational HTML artifacts; not for generic marketing pages or application UI unrelated to teaching.
+description: Create or revise standalone HTML teaching pages, from concise visual concept guides to fine-grained hands-on tutorials, using purposeful diagrams, worked examples, lightweight interaction, and accessible responsive styling. Use for visual explainers and educational HTML artifacts; not for generic marketing pages or application UI unrelated to teaching.
 ---
 
 # Explain with HTML
@@ -15,7 +15,8 @@ Before writing markup, determine from the request and available context:
 
 - the target reader and what they likely know already;
 - the precise question, confusion, or misconception the page should resolve;
-- the smallest concrete example that exposes the concept;
+- the smallest concrete example that exposes the concept, or in hands-on mode the smallest
+  continuous example that can carry the requested depth;
 - the relationship a visual must make visible (sequence, structure, quantity, causality,
   state, hierarchy, comparison, or transformation);
 - the delivery constraints: standalone file, existing app, allowed dependencies, and
@@ -23,6 +24,16 @@ Before writing markup, determine from the request and available context:
 
 Infer low-risk details when the user has not specified them. Do not turn the page into a
 survey or block progress on cosmetic choices.
+
+## Choose the depth
+
+Use the concise concept mode by default. When the user asks for a “hands-on” explanation,
+deep dive, fine-grained coverage, or equivalent depth, read
+[references/hands-on-mode.md](references/hands-on-mode.md) before planning the page. In this
+mode, hands-on means resolving the topic at enough detail for the reader to follow and
+predict its mechanisms; it does not by itself require a runnable lab. If the user explicitly
+asks to build, run, or practice something, combine the depth mode with those requested
+exercises and observable results.
 
 ## Shape the explanation
 
@@ -39,8 +50,9 @@ Use a teaching spine appropriate to the subject. A strong default is:
 7. **Compress:** finish with the invariant, rule of thumb, or compact recap worth keeping.
 
 This is a reasoning order, not a required set of page sections. Merge or omit stages when
-the concept is simple. Keep one main explanatory thread; move qualifications and edge cases
-into notes so they do not interrupt it.
+the concept is simple. Keep one main explanatory thread in concept mode; in hands-on mode,
+keep one coherent learning path while expanding its required mechanisms and connections.
+Move secondary qualifications and edge cases into notes so they do not interrupt it.
 
 Prefer concrete language, direct labels, and examples over introductory filler. State where
 an analogy stops matching the real mechanism. Define symbols next to their first use.
@@ -154,6 +166,8 @@ Check the artifact at the level the environment allows:
 
 - **Understanding:** the opening establishes the question; the visual has a clear takeaway;
   intuition is connected to formal terms; examples and equations agree.
+- **Depth:** when hands-on mode applies, the visible roadmap, prerequisite chain, mechanisms,
+  traces, boundaries, and final integrated model satisfy its reference checklist.
 - **Behavior:** controls work at endpoints and after reset; updates stay synchronized; no
   essential step depends on hover.
 - **Layout:** inspect at narrow phone, ordinary laptop, and wide desktop widths; check long
