@@ -38,6 +38,11 @@ large, or the route needs several unrelated interactions. A multi-route lesson s
 Use Markdown for prose, headings, lists, links, tables, code, and Starlight asides. Use MDX
 only on routes that import a component.
 
+For Graphviz, source-linked GitHub excerpts, or sidenotes, read
+[skill-integrations.md](skill-integrations.md). The starter has no chun-markdown fence
+renderer installed: use the documented static/native mappings or implement and verify the
+specific extension needed. Companion skills supply authoring guidance, not automatic plugins.
+
 ## Starter components
 
 ### `WideFigure`

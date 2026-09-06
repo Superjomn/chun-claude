@@ -185,7 +185,12 @@ blank `digraph` — the spacing, palette, and edge routing are already tuned.
 - **Fence mechanics** (how `{render}` works, adding a new renderable language, fence
   attributes): that's the `chun-markdown` skill, not this one. This skill is only the DOT
   *styling* and *layout*.
-- **No DOT renderer:** if the project's Markdown pipeline has no renderable `dot` fence,
-  use mermaid instead.
+- **No renderable DOT fence:** if Graphviz is available at author/build time, pre-render DOT
+  to an SVG image and keep the editable DOT beside it. This is the integration used by
+  `explain-with-html` in Starlight; see its
+  [integration reference](../explain-with-html/references/skill-integrations.md).
+  The host-specific dark-mode filter and inline sanitizer do not automatically apply to an
+  image; verify the actual embedding in both themes. If no DOT renderer is available at all,
+  use Mermaid only if the host supports it, otherwise a simpler SVG or table.
 - **Very large graphs** (dozens of nodes, dense connectivity): this style system is tuned
   for readable figures at document width. Use a dedicated graph-exploration tool.

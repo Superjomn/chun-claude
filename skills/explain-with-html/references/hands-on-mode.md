@@ -61,10 +61,11 @@ parts to a summary. State what each page assumes and carries forward.
 
 ## Keep practice proportional to the request
 
-The word “hands-on” alone asks for close engagement with the mechanism, not installation,
-commands, code execution, or external mutations. Use predictions, worked traces, parameter
-changes, and self-checks when they deepen understanding. Do not invent a runnable exercise
-merely to satisfy the mode.
+Choose practice that matches the outcome. For a runnable tool or repository, usually include
+the smallest documented local example; for a concept, use a calculation, prediction, worked
+trace, or parameter change. For a non-code subject, use a case classification, interpretation,
+or decision with a reason. Separate authoring an exercise from permission to execute it:
+hands-on learning does not itself authorize paid services or external mutations.
 
 When the user explicitly requests a lab, implementation, or build-along, add:
 
@@ -73,6 +74,24 @@ When the user explicitly requests a lab, implementation, or build-along, add:
 - expected intermediate observations and their interpretation;
 - likely failure symptoms and focused recovery guidance;
 - an observable completion criterion.
+
+## Make practice teach, not just execute
+
+Use a compact **predict → attempt → observe → explain → transfer** loop. Before revealing
+the output, ask for one prediction. Explain what the actual observation establishes and why.
+Then change one condition and let the reader try again without copying the first answer.
+Put optional hints and explained solutions in native `details`/`summary` blocks; essential
+instructions and expected success signals must remain visible without JavaScript.
+
+For a lab, state the working directory, prerequisites, pinned version, command or edit,
+expected output shape, and success check. Label observed output separately from illustrative
+output; give tolerances or qualitative signals when exact output varies. Include cleanup
+when the exercise creates resources. When hardware, credentials, or dependencies prevent a
+run, provide a clearly labeled reading/simulation path and report what remains unverified.
+
+End with a small independent task aligned with the opening outcome. A reader should be able
+to explain an unfamiliar case, diagnose a changed input, or make a safe local modification;
+recalling terminology or clicking through a stepper alone is not evidence of understanding.
 
 ## Audit broad coverage without fragmenting authorship
 

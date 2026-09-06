@@ -1,13 +1,14 @@
 ---
 name: explain-with-html
-description: Create or revise Starlight-based teaching sites and MDX explainers, from concise visual concept guides to fine-grained hands-on tutorials, using purposeful diagrams, worked examples, typed interaction, and accessible responsive design. Use for maintained collections of visual explainers; not for standalone HTML files, generic marketing pages, or unrelated application UI.
+description: Help a reader quickly learn a concept, paper, tool, workflow, or GitHub project through a visual Starlight/MDX guide, source-backed walkthrough, and focused practice. Use for requests to understand how something works, learn a repository, or build a hands-on learning guide; keep simple factual answers lightweight and respect a requested non-site format. Not for generic marketing pages or unrelated application UI.
 ---
 
 # Explain with HTML
 
 Build an explanation that happens to be a small documentation site, not a decorated article.
 The reader should leave with a usable mental model: they can predict what the concept does,
-connect intuition to formal terms, and check their understanding.
+connect intuition to formal terms, and independently apply it to a new case. Keep the existing
+skill name for compatibility; the learning workflow applies across subjects, not just code.
 
 ## Start from the learning problem
 
@@ -18,11 +19,24 @@ Before authoring, determine from the request and available context:
 - the smallest concrete example that exposes the concept;
 - the relationship a visual must make visible: sequence, structure, quantity, causality,
   state, hierarchy, comparison, or transformation;
+- the observable outcome: what the reader should be able to explain, predict, run, or change;
+- their available time and environment, when known;
 - whether the topic belongs on one route or needs linked chapters.
 
-Infer low-risk details instead of blocking on cosmetic choices. Use concise concept mode by
-default. For a hands-on request, deep dive, or fine-grained tutorial, read
-[references/hands-on-mode.md](references/hands-on-mode.md) before mapping coverage.
+Infer low-risk details instead of blocking on a questionnaire. State consequential assumptions
+briefly. Offer a short first-success path before optional depth; time estimates are estimates,
+not promises. Reuse an existing learning collection instead of scaffolding a site per question.
+
+| Learning request | Approach | Read when needed |
+| --- | --- | --- |
+| Understand a concept, paper, or unfamiliar idea | One concrete example, mechanism, boundary, and transfer check | This entrypoint; visual patterns for a figure |
+| Learn a GitHub project or tool | Follow one real use case from entry point to observable result | [Repository walkthrough](references/repository-walkthrough.md) |
+| Practice, implement, or investigate in depth | Predict, attempt, observe, explain, then vary one condition | [Hands-on mode](references/hands-on-mode.md) |
+| Use complex figures or richer authoring | Compose the existing companion skills with the host renderer | [Skill integrations](references/skill-integrations.md) |
+
+Combine modes when useful; do not load every reference for every lesson. For unfamiliar or
+version-sensitive claims, inspect primary sources and separate evidence, inference, and
+teaching simplification. Label a toy model and explain where it stops matching reality.
 
 ## Shape the explanation
 
@@ -34,7 +48,7 @@ Use a teaching spine appropriate to the subject:
 4. introduce formal terminology only after it has something concrete to attach to;
 5. trace the same example through the model;
 6. let the reader predict or change one meaningful condition;
-7. finish with the invariant or compact rule worth keeping.
+7. finish with a new-case check, its explained answer, and the invariant worth keeping.
 
 This is a reasoning order, not a fixed set of headings. Keep one coherent learning path.
 When the required depth no longer fits a navigable page, split it into linked chapters and
@@ -46,7 +60,9 @@ landing page and its child routes.
 Read [references/visual-patterns.md](references/visual-patterns.md) when choosing or
 implementing a diagram, chart, trace, or explorer.
 
-- Use responsive inline SVG for diagrams and small plots.
+- Use responsive inline SVG for small diagrams and plots; use `graphviz-diagrams` for
+  clustered architectures, dependency graphs, branching flows, and layouts requiring ports
+  or bypass edges. Follow the integration reference for DOT rendering in Starlight.
 - Use semantic HTML for cards, grids, timelines, and exact comparison tables.
 - Use Canvas only for dense or continuously updated graphics, with an adjacent textual model.
 - Use MathML or the host renderer for structured equations.
@@ -77,6 +93,11 @@ new UI primitives. Put domain-specific calculations and state in typed Astro com
 do not use `any`, suppressed TypeScript diagnostics, or a client framework when a small
 Astro component and browser script suffice.
 
+For renderable fences, GitHub source excerpts, sidenotes, or other rich Markdown, read
+`chun-markdown` and the integration reference. Its syntax recipes are not automatically
+installed in Starlight. Prefer native equivalents or explicit static assets until a needed
+extension is implemented and verified; do not build a parallel Markdown engine.
+
 Keep generic styles in the site's shared stylesheet and page-specific geometry beside the
 component that owns it. Put a concept model in data once and derive displayed values from
 it. Avoid duplicating values across prose, markup, and JavaScript.
@@ -101,6 +122,10 @@ desktop widths. Verify:
 
 - the opening and route sequence match the learning path;
 - examples, formulas, diagrams, and source claims agree;
+- the first-success path achieves the stated outcome; practice includes an observation,
+  interpretation, and a new-case check, with answers available after an attempt;
+- repository excerpts and commands match the stated revision, and executed checks are
+  distinguished from illustrative or unexecuted examples;
 - controls work at endpoints and after reset;
 - no essential step depends on hover or JavaScript;
 - heading order, labels, SVG alternatives, focus visibility, contrast, and live regions are
