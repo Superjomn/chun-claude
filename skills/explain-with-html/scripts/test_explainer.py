@@ -2,9 +2,12 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
+from unittest import mock
 
 
 MODULE_PATH = Path(__file__).with_name("explainer.py")
@@ -18,93 +21,114 @@ class ExplainerUtilityTests(unittest.TestCase):
     def setUp(self) -> None:
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)
-        self.page = self.root / "topic.html"
+        self.site = self.root / "site"
 
     def tearDown(self) -> None:
         self.temp.cleanup()
 
-    def init_page(self) -> None:
-        explainer.scaffold_page(
-            self.page,
-            "Why caches help",
-            "A visual guide to locality.",
-            "Cache field guide",
+    def init_site(self) -> None:
+        explainer.scaffold_site(self.site, "Cache Field Guide")
+
+    def test_init_and_check(self) -> None:
+        self.init_site()
+        self.assertEqual([], explainer.check_site(self.site))
+        package = json.loads((self.site / "package.json").read_text(encoding="utf-8"))
+        self.assertEqual("cache-field-guide", package["name"])
+        self.assertEqual("Cache Field Guide", package["description"])
+        config = (self.site / "astro.config.mjs").read_text(encoding="utf-8")
+        self.assertIn("Cache Field Guide", config)
+        self.assertNotIn("{{SITE_TITLE_JSON}}", config)
+
+    def test_init_escapes_titles_for_json_and_javascript(self) -> None:
+        titles = (
+            "What's a cache?",
+            'A "quoted" guide',
+            "Paths \\ layers",
+            "Line one\nLine two",
+            "张量路由",
         )
+        for index, title in enumerate(titles):
+            with self.subTest(title=title):
+                site = self.root / f"escaped-{index}"
+                explainer.scaffold_site(site, title)
+                package = json.loads((site / "package.json").read_text(encoding="utf-8"))
+                self.assertEqual(title, package["description"])
+                syntax = subprocess.run(
+                    ["node", "--check", str(site / "astro.config.mjs")],
+                    capture_output=True,
+                    check=False,
+                    text=True,
+                )
+                self.assertEqual(0, syntax.returncode, syntax.stderr)
 
-    def test_init_sync_check_and_bundle(self) -> None:
-        self.init_page()
-        self.assertTrue(self.page.is_file())
-        self.assertEqual([], explainer.check_page(self.page))
-        page_source = self.page.read_text(encoding="utf-8")
-        self.assertIn('<meta name="color-scheme" content="light">', page_source)
-        self.assertIn("color-scheme: light", (self.root / "_explainer" / "explainer.css").read_text(encoding="utf-8"))
-        self.assertIn('const VERSION = "1.1.0"', (self.root / "_explainer" / "explainer.js").read_text(encoding="utf-8"))
-        before = self.page.read_bytes()
-
-        messages = explainer.sync_assets(self.root)
-        self.assertTrue(all(message.startswith("current:") for message in messages))
-
-        output = self.root / "topic.standalone.html"
-        explainer.bundle_page(self.page, output)
-        bundled = output.read_text(encoding="utf-8")
-        self.assertIn('data-explainer-bundled="1.1.0"', bundled)
-        self.assertNotIn('href="./_explainer/explainer.css"', bundled)
-        self.assertNotIn('src="./_explainer/explainer.js"', bundled)
-        self.assertEqual(before, self.page.read_bytes())
-
-    def test_init_refuses_to_overwrite(self) -> None:
-        self.init_page()
+    def test_init_accepts_empty_directory_and_refuses_nonempty_target(self) -> None:
+        self.site.mkdir()
+        self.init_site()
         with self.assertRaises(explainer.ExplainerError):
-            explainer.scaffold_page(self.page, "Replacement", None, None)
+            explainer.scaffold_site(self.site, "Replacement")
 
-    def test_sync_refuses_unmanaged_collision(self) -> None:
-        target = self.root / explainer.ASSET_DIRECTORY
-        target.mkdir()
-        (target / "explainer.css").write_text("body {}\n", encoding="utf-8")
+        other = self.root / "other"
+        other.mkdir()
+        (other / "keep.txt").write_text("keep", encoding="utf-8")
         with self.assertRaises(explainer.ExplainerError):
-            explainer.sync_assets(self.root)
+            explainer.scaffold_site(other, "Replacement")
 
-    def test_check_detects_missing_and_outdated_assets(self) -> None:
-        self.init_page()
-        runtime = self.root / explainer.ASSET_DIRECTORY / "explainer.js"
-        runtime.write_text(runtime.read_text(encoding="utf-8") + "\n// changed\n", encoding="utf-8")
-        errors = explainer.check_page(self.page)
-        self.assertTrue(any("out of date" in error for error in errors))
-        runtime.unlink()
-        errors = explainer.check_page(self.page)
-        self.assertTrue(any("missing managed asset" in error for error in errors))
+    def test_init_failure_is_atomic_and_retryable(self) -> None:
+        self.site.mkdir()
+        with mock.patch.object(explainer, "check_site", return_value=["forced failure"]):
+            with self.assertRaises(explainer.ExplainerError):
+                self.init_site()
+        self.assertTrue(self.site.is_dir())
+        self.assertEqual([], list(self.site.iterdir()))
+        self.init_site()
+        self.assertEqual([], explainer.check_site(self.site))
 
-    def test_check_validates_components_and_references(self) -> None:
-        self.init_page()
-        source = self.page.read_text(encoding="utf-8")
-        source = source.replace(
-            '<footer class="explain-footer">',
-            '''<explain-stepper aria-label="Trace">
-  <div data-step data-title="One"><p>Visible without JavaScript.</p></div>
-</explain-stepper>
-<explain-tabs aria-label="Views">
-  <section data-tab data-label="One">First</section>
-  <section data-tab data-label="Two">Second</section>
-</explain-tabs>
-<explain-explorer data-controller="demo"><label for="amount">Amount</label><input id="amount" name="amount" type="range"></explain-explorer>
-<footer class="explain-footer">''',
-        )
-        self.page.write_text(source, encoding="utf-8")
-        self.assertEqual([], explainer.check_page(self.page))
+    def test_check_detects_malformed_site(self) -> None:
+        self.init_site()
+        package_path = self.site / "package.json"
+        package = json.loads(package_path.read_text(encoding="utf-8"))
+        package["scripts"]["build"] = ""
+        package["dependencies"]["astro"] = "latest"
+        package["engines"]["node"] = ">=18"
+        package["private"] = False
+        package_path.write_text(json.dumps(package), encoding="utf-8")
+        (self.site / "src" / "content.config.ts").unlink()
+        (self.site / "src" / "components" / "explain" / "Stepper.astro").unlink()
 
-        self.page.write_text(source.replace('id="amount"', 'id="diagram-title"'), encoding="utf-8")
-        errors = explainer.check_page(self.page)
-        self.assertTrue(any("duplicate id" in error for error in errors))
-        self.assertTrue(any("label references missing id" in error for error in errors))
+        errors = explainer.check_site(self.site)
+        self.assertTrue(any("missing required file" in error for error in errors))
+        self.assertTrue(any("script build" in error for error in errors))
+        self.assertTrue(any("astro must be pinned" in error for error in errors))
+        self.assertTrue(any("engine node" in error for error in errors))
+        self.assertIn("package.json private must be true", errors)
 
-    def test_bundle_refuses_source_or_existing_output(self) -> None:
-        self.init_page()
-        with self.assertRaises(explainer.ExplainerError):
-            explainer.bundle_page(self.page, self.page)
-        output = self.root / "export.html"
-        output.write_text("keep", encoding="utf-8")
-        with self.assertRaises(explainer.ExplainerError):
-            explainer.bundle_page(self.page, output)
+    def test_check_detects_lockfile_and_configuration_drift(self) -> None:
+        self.init_site()
+        lock_path = self.site / "package-lock.json"
+        lock = json.loads(lock_path.read_text(encoding="utf-8"))
+        lock["lockfileVersion"] = 2
+        lock["packages"][""]["dependencies"]["astro"] = "latest"
+        lock["packages"]["node_modules/astro"]["version"] = "7.0.0"
+        lock_path.write_text(json.dumps(lock), encoding="utf-8")
+        (self.site / "astro.config.mjs").write_text("export default {};\n", encoding="utf-8")
+        (self.site / "src" / "content.config.ts").write_text("export const collections = {};\n", encoding="utf-8")
+        (self.site / "tsconfig.json").write_text('{"extends":"astro/tsconfigs/base"}\n', encoding="utf-8")
+
+        errors = explainer.check_site(self.site)
+        self.assertIn("package-lock.json lockfileVersion must be 3", errors)
+        self.assertTrue(any("root dependencies" in error for error in errors))
+        self.assertTrue(any("must resolve astro" in error for error in errors))
+        self.assertTrue(any("Starlight configuration" in error for error in errors))
+        self.assertTrue(any("docs collection configuration" in error for error in errors))
+        self.assertTrue(any("astro/tsconfigs/strict" in error for error in errors))
+
+    def test_check_detects_markers_and_legacy_references(self) -> None:
+        self.init_site()
+        page = self.site / "src" / "content" / "docs" / "index.mdx"
+        page.write_text("# {{BROKEN}}\n<link href=\"./_explainer/explainer.css\">\n", encoding="utf-8")
+        errors = explainer.check_site(self.site)
+        self.assertTrue(any("unresolved scaffold marker" in error for error in errors))
+        self.assertTrue(any("legacy _explainer reference" in error for error in errors))
 
 
 if __name__ == "__main__":

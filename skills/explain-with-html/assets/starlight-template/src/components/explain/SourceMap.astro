@@ -1,0 +1,34 @@
+---
+export interface SourceEntry {
+  title: string;
+  path: string;
+  href: string;
+  description: string;
+}
+
+interface Props {
+  entries: readonly SourceEntry[];
+}
+
+const { entries } = Astro.props;
+---
+
+<div class="source-map not-content">
+  {entries.map((entry) => (
+    <article>
+      <h3>{entry.title}</h3>
+      <code>{entry.path}</code>
+      <p>{entry.description}</p>
+      <a href={entry.href}>Pinned source ↗</a>
+    </article>
+  ))}
+</div>
+
+<style>
+  .source-map { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 0.8rem; }
+  article { border: 1px solid var(--ex-line); border-radius: 0.9rem; padding: 1rem; background: var(--sl-color-bg); }
+  h3 { margin: 0 0 0.45rem; font-size: 1rem; }
+  code { overflow-wrap: anywhere; font-size: var(--sl-text-xs); }
+  p { color: var(--sl-color-gray-3); }
+  a { font-weight: 650; }
+</style>

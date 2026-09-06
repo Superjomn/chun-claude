@@ -1,0 +1,41 @@
+---
+interface Props {
+  label: string;
+}
+
+const { label } = Astro.props;
+---
+
+<section class="explorer-frame not-content" aria-label={label}>
+  <div class="explorer-frame__body">
+    <div class="explorer-frame__controls"><slot name="controls" /></div>
+    <div class="explorer-frame__results"><slot name="results" /></div>
+  </div>
+  <div class="explorer-frame__formula"><slot name="formula" /></div>
+  <div class="explorer-frame__diagnosis"><slot name="diagnosis" /></div>
+</section>
+
+<style>
+  .explorer-frame {
+    margin-block: 1.4rem;
+    border: 1px solid var(--ex-line);
+    border-radius: 1rem;
+    overflow: hidden;
+    background: var(--sl-color-bg);
+  }
+  .explorer-frame__body {
+    display: grid;
+    grid-template-columns: minmax(15rem, 0.65fr) minmax(0, 1.35fr);
+  }
+  .explorer-frame__controls,
+  .explorer-frame__results,
+  .explorer-frame__formula,
+  .explorer-frame__diagnosis { padding: 1rem; }
+  .explorer-frame__controls { border-right: 1px solid var(--ex-line); }
+  .explorer-frame__formula { border-top: 1px solid var(--ex-line); font-family: var(--__sl-font-mono); }
+  .explorer-frame__diagnosis { background: var(--ex-panel); }
+  @media (max-width: 52rem) {
+    .explorer-frame__body { grid-template-columns: 1fr; }
+    .explorer-frame__controls { border-right: 0; border-bottom: 1px solid var(--ex-line); }
+  }
+</style>

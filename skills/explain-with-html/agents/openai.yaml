@@ -1,6 +1,6 @@
 interface:
   display_name: "Explain with HTML"
-  short_description: "Build intuitive visual guides and deep tutorials"
-  default_prompt: "Use $explain-with-html to teach this concept as a polished, intuitive standalone HTML page."
+  short_description: "Build visual teaching sites with Starlight"
+  default_prompt: "Use $explain-with-html to teach this concept as a clear, interactive Starlight explainer."
 policy:
   allow_implicit_invocation: true

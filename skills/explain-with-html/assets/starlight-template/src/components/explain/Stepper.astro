@@ -1,0 +1,76 @@
+---
+interface Props {
+  label: string;
+  initial?: number;
+}
+
+const { label, initial = 0 } = Astro.props;
+---
+
+<explainer-stepper class="stepper not-content" data-initial={initial} tabindex="0" aria-label={label}>
+  <div class="stepper__stages" data-stepper-stages><slot /></div>
+  <div class="stepper__controls" data-stepper-controls hidden>
+    <button type="button" data-stepper-back>← Previous</button>
+    <button type="button" data-stepper-next>Next →</button>
+    <button type="button" data-stepper-reset>Reset</button>
+    <output data-stepper-status aria-live="polite"></output>
+  </div>
+</explainer-stepper>
+
+<script>
+  const roots = document.querySelectorAll<HTMLElement>('explainer-stepper:not([data-enhanced])');
+  for (const root of roots) {
+    root.dataset.enhanced = 'true';
+    const stages = [...root.querySelectorAll<HTMLElement>(':scope [data-stage]')];
+    const controls = root.querySelector<HTMLElement>('[data-stepper-controls]');
+    const back = root.querySelector<HTMLButtonElement>('[data-stepper-back]');
+    const next = root.querySelector<HTMLButtonElement>('[data-stepper-next]');
+    const reset = root.querySelector<HTMLButtonElement>('[data-stepper-reset]');
+    const status = root.querySelector<HTMLOutputElement>('[data-stepper-status]');
+    if (!stages.length || !controls || !back || !next || !reset || !status) continue;
+
+    const requested = Number.parseInt(root.dataset.initial ?? '0', 10);
+    let index = Number.isFinite(requested) ? Math.min(stages.length - 1, Math.max(0, requested)) : 0;
+    const render = (nextIndex: number) => {
+      index = Math.min(stages.length - 1, Math.max(0, nextIndex));
+      stages.forEach((stage, stageIndex) => { stage.hidden = stageIndex !== index; });
+      const title = stages[index]?.dataset.title ?? `Step ${index + 1}`;
+      status.textContent = `Step ${index + 1} of ${stages.length} · ${title}`;
+      back.disabled = index === 0;
+      next.disabled = index === stages.length - 1;
+      root.dataset.stepIndex = String(index);
+    };
+
+    controls.hidden = false;
+    back.addEventListener('click', () => render(index - 1));
+    next.addEventListener('click', () => render(index + 1));
+    reset.addEventListener('click', () => render(0));
+    root.addEventListener('keydown', (event) => {
+      if (event.target !== root) return;
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      render(index + (event.key === 'ArrowRight' ? 1 : -1));
+    });
+    render(index);
+  }
+</script>
+
+<style>
+  .stepper {
+    display: block;
+    margin-block: 1.4rem;
+    border: 1px solid var(--ex-line);
+    border-radius: 1rem;
+    padding: clamp(0.85rem, 2vw, 1.2rem);
+    background: var(--sl-color-bg);
+  }
+  .stepper__stages { display: grid; gap: 0.85rem; }
+  :global(.stepper [data-stage]) {
+    border-radius: 0.8rem;
+    padding: 1rem;
+    background: var(--ex-panel);
+  }
+  .stepper__controls { display: flex; flex-wrap: wrap; gap: 0.55rem; align-items: center; margin-top: 0.9rem; }
+  .stepper__controls output { margin-inline-start: auto; font-family: var(--__sl-font-mono); }
+  @media (max-width: 32rem) { .stepper__controls output { width: 100%; margin-inline-start: 0; } }
+</style>
