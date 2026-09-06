@@ -25,12 +25,12 @@ Chunwei's personal Claude skill collection, packaged as a Claude Code plugin
 - **[complete-report](skills/complete-report/SKILL.md)** — completes Markdown and org-mode
   reports by scanning `<<placeholder>>` markers, proposing replacements for review, then
   filling approved prose, tables, diagrams, code excerpts, or math.
-- **[explain-with-html](skills/explain-with-html/SKILL.md)** — creates standalone,
-  responsive teaching pages that build intuition through a concrete example, a purposeful
-  diagram or figure, a bridge to formal terminology, and interaction when it genuinely
-  helps the reader test the concept. Its hands-on depth mode expands broad topics into a
-  dependency-ordered learning path without forcing a coding lab. Complete NCCL and
-  quantization pages are included as [shared-kit examples](skills/explain-with-html/examples/cross-field/README.md).
+- **[explain-with-html](skills/explain-with-html/SKILL.md)** — builds Starlight learning
+  guides for concepts, papers, tools, and GitHub projects: a short first-success path,
+  source-backed walkthrough, worked example, focused practice, and a new-case check.
+  Composes `graphviz-diagrams` for complex figures and `chun-markdown` for rich content,
+  including source-linked code excerpts and accessible sidenotes. Uses the bundled
+  TypeScript starter and native/static fallbacks where a renderer extension is absent.
 - **[anki-card](skills/anki-card/SKILL.md)** — creates concise, copy-ready Anki cards as
   valid Emacs Org-mode headings. English vocabulary and phrase formats live in a dedicated
   reference so more study domains can be added independently.
@@ -128,7 +128,7 @@ skills/
     SKILL.md
     references/
     assets/
-    examples/
+    scripts/
     agents/
   anki-card/
     SKILL.md

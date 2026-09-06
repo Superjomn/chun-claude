@@ -1,6 +1,6 @@
 ---
 name: chun-markdown
-description: Portable, org-mode-like Markdown enrichment flavor and its remark/rehype implementation recipes. Use when adding or rendering extended Markdown syntax in any project — renderable code fences (mermaid, graphviz `dot`, matplotlib/python figures), babel-style fenced-code attributes/parameters, ":::note"/":::warning" callout directives, TODO/DONE keyword badges in headings, or doc-level YAML frontmatter "properties". Also use when a user asks whether to switch Markdown to org-mode, or how to add "hidden render code" / diagram blocks to a Markdown pipeline.
+description: Portable Markdown enrichment and remark/rehype recipes for renderable diagram fences, fence attributes, callouts, TODO badges, frontmatter properties, source-linked GitHub code excerpts, and accessible sidenotes. Use when authoring or rendering these rich features, comparing Markdown with org-mode, or adding hidden render code to a Markdown pipeline.
 ---
 
 # chun-markdown
@@ -135,7 +135,16 @@ Keep the renderable *components* (which need a DOM/renderer) out of these unit t
 build's typecheck is their smoke test. See `references/testing.md` for the config
 include-glob convention and a parse→assert example.
 
-## 7. When NOT to use / out of scope
+## 7. Source-linked excerpts and sidenotes
+
+For GitHub snippets or optional explanations beside the main text, read
+[references/source-excerpts-and-sidenotes.md](references/source-excerpts-and-sidenotes.md).
+These are portable authoring contracts with native HTML/Markdown fallbacks, not new syntax
+that existing renderers automatically understand. Use the host's code component and aside
+layout where possible. `explain-with-html` owns the learning path when composing a teaching
+site; this skill owns the rich-content conventions.
+
+## 8. When NOT to use / out of scope
 
 - **App-specific link graphs**: `[[wikilinks]]`, `![[transclusion]]`, backlinks, and
   knowledge-graph rendering are project features, not part of this portable flavor. Build

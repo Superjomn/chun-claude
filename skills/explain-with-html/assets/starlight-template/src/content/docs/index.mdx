@@ -1,0 +1,32 @@
+---
+title: Start here
+description: A visual explanation with one concrete example and a predictive takeaway.
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+import Stepper from '../../components/explain/Stepper.astro';
+
+> **Goal.** Replace this scaffold with the capability the reader should gain.
+
+Anchor the topic in one concrete situation before introducing formal terms.
+
+## Learning path
+
+<CardGrid>
+  <Card title="See the system">Name the important parts and relationships.</Card>
+  <Card title="Trace one case">Carry the same example through the mechanism.</Card>
+  <Card title="Predict a change">Change one condition and explain the result.</Card>
+</CardGrid>
+
+:::note[Starter]
+Use the shared explainer components for wide figures, steppers, parameter explorers, and
+source maps. Keep domain calculations typed and local to the topic.
+:::
+
+<Stepper label="Two-stage example">
+  <section data-stage data-title="Adjust a value">
+    <label for="starter-range">Example value</label>
+    <input id="starter-range" type="range" min="0" max="10" value="5" />
+  </section>
+  <section data-stage data-title="Read the result">The example reaches its second stage.</section>
+</Stepper>
