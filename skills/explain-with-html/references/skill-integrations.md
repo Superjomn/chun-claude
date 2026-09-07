@@ -38,17 +38,21 @@ Keep editable DOT next to the SVG. In MDX, import `WideFigure` and use a base-aw
 ```mdx
 import WideFigure from '../../../components/explain/WideFigure.astro';
 
-<WideFigure title="Request flow" caption="Only a miss reaches the backend.">
+<WideFigure title="Request flow" caption="Only a miss reaches the backend."
+  maxWidth="34rem">
   <img src={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/figures/request.svg`}
     alt="A cache hit returns directly; a miss calls the backend and stores the result."
-    style="display:block;max-width:100%;height:auto;background:#fff;color:#111;padding:1rem;border-radius:.5rem" />
+    style="display:block;width:100%;min-width:28rem;height:auto;box-sizing:border-box;background:#fff;color:#111;padding:1rem;border-radius:.5rem" />
 </WideFigure>
 ```
 
 The import shown is for `src/content/docs/topic/index.mdx`; adjust for route depth. Replace
 the illustrative caption/alternative with the actual diagram's claim. chun-markdown's dark
 mode inversion does not apply to an ordinary image: this example uses a light panel in both
-themes. Inspect labels and contrast at phone and desktop widths. If no DOT renderer is
+themes. `maxWidth` caps and centers the complete card on wide screens; the image's
+`min-width` preserves readable labels and causes only the card's labeled inner region to
+scroll on a phone. Choose both values from the diagram's density rather than copying these
+example values. Inspect labels, total footprint, and contrast at phone and desktop widths. If no DOT renderer is
 available, use a smaller supported diagram/table and retain DOT only as explicitly unrendered
 source. Do not ship a code fence and call it a rendered figure.
 

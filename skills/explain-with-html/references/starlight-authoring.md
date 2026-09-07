@@ -50,14 +50,18 @@ specific extension needed. Companion skills supply authoring guidance, not autom
 Use for a diagram or plot that needs more width than prose.
 
 ```mdx
-<WideFigure title="One request" hint="read left to right"
+<WideFigure title="One request" hint="read left to right" maxWidth="34rem"
   caption="Only a miss reaches storage.">
-  <svg role="img" aria-labelledby="request-title request-desc">...</svg>
+  <svg role="img" aria-labelledby="request-title request-desc"
+    style="display:block;width:100%;min-width:28rem;height:auto">...</svg>
 </WideFigure>
 ```
 
 The slotted visual must provide its own text alternative. Keep concept-specific SVG
-geometry and selectors next to the owning component.
+geometry and selectors next to the owning component. Set `maxWidth` on the card so a simple
+figure does not fill a wide content column. Set a separate minimum width on the visual when
+shrinking would make labels unreadable; `WideFigure` contains that overflow in its labeled,
+keyboard-focusable scroll region. See the visual-pattern guide for density-based width bands.
 
 ### `Stepper`
 
@@ -115,4 +119,5 @@ Use color with labels, shape, pattern, or position. Verify both Starlight color 
 Use Playwright or the available browser tool to test the actual routes. At minimum exercise
 chapter navigation, every interactive control, reset and keyboard behavior, direct route
 loads, console errors, and document overflow. Capture representative screenshots at phone,
-laptop, and wide-desktop widths when visual layout is part of the request.
+laptop, and wide-desktop widths when visual layout is part of the request. On wide desktop,
+also verify that compact figures remain centered and do not grow beyond their declared cap.
