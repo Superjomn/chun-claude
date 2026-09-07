@@ -55,6 +55,12 @@ When the required depth no longer fits a navigable page, split it into linked ch
 state what each chapter assumes and carries forward. Do not duplicate the same lesson on a
 landing page and its child routes.
 
+Introduce a high-value relationship figure near its first mention, before the detailed prose
+that depends on it. Prioritize sequence, architecture, ownership, causality, hierarchy, and
+state when spatial structure makes the relationship easier to grasp. This is figure-first
+teaching, not a figure quota: use a table, source excerpt, or concise prose when it carries the
+claim more precisely. “Eager” refers to instructional placement, not image loading priority.
+
 ## Choose visuals and interaction deliberately
 
 Read [references/visual-patterns.md](references/visual-patterns.md) when choosing or
@@ -67,6 +73,10 @@ implementing a diagram, chart, trace, or explorer.
 - Use Canvas only for dense or continuously updated graphics, with an adjacent textual model.
 - Use MathML or the host renderer for structured equations.
 - Keep every figure tied to a specific reader question and a nearby takeaway.
+- Size the complete figure card for its information density. Center a capped card on wide
+  screens, preserve a readable minimum width for the visual, and contain narrow-screen
+  scrolling inside the labeled figure region. Do not stretch a simple diagram merely because
+  the content column is wide.
 
 Interaction must expose cause and effect. Change one conceptual dimension at a time, update
 labels and narration together, provide reset where exploration can become confusing, and
@@ -130,7 +140,8 @@ desktop widths. Verify:
 - no essential step depends on hover or JavaScript;
 - heading order, labels, SVG alternatives, focus visibility, contrast, and live regions are
   meaningful;
-- long labels and figures do not create document-level horizontal overflow;
+- figure cards remain proportionate at wide-desktop width, while long labels and readable
+  visual minimum widths do not create document-level horizontal overflow;
 - direct route loads, adjacent chapter navigation, and local assets work;
 - the browser console has no new errors.
 

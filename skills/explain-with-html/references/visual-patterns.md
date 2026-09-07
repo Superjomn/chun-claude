@@ -43,6 +43,28 @@ Use these layers in order:
 Remove any layer that does not help the claim. Avoid unlabeled arrows, ambiguous spatial
 grouping, and decorative symbols that resemble data encodings.
 
+## Place and size the figure
+
+Place a relationship figure before the detailed explanation that relies on it so the reader
+has a map while reading. Repeat a figure only when a later state or annotation adds a new
+claim. “Eager” means early instructional placement; keep normal browser loading behavior
+unless the asset is needed immediately above the fold.
+
+Size the complete figure card from the relationship's density and aspect ratio, not from the
+maximum width available. These are starting bands, not rigid breakpoints:
+
+| Figure shape | Typical desktop cap |
+| --- | --- |
+| Compact causal chain, small state diagram, or simple vertical flow | 28–36rem |
+| Layered architecture, ownership map, or medium dependency graph | 38–46rem |
+| Dense workflow, evidence fan-in, or wide comparison | 46–56rem |
+
+Use the narrowest cap at which labels, arrows, and grouping remain easy to scan. Reserve the
+full content width for figures whose information genuinely uses it. Center capped cards on
+desktop. Give the visual itself a readable minimum width; on a narrow screen, keep the card
+within the viewport and scroll only its labeled inner region. Inspect the whole composition:
+title, hint, plot or diagram, caption, and total vertical footprint.
+
 ## Inline SVG pattern
 
 For diagrams, use a responsive `viewBox` rather than fixed pixel dimensions. Give the SVG a
@@ -128,3 +150,5 @@ meaning is stated, not with a colored cell alone.
   the explanation does not support. Use qualitative states and explicit assumptions.
 - **Mobile miniaturization:** a desktop diagram is merely scaled down. Reflow, stack, or
   provide a controlled detail view instead.
+- **Poster-sized simplicity:** a small relationship expands to the full content column and
+  dominates the page. Cap and center the complete figure card based on its density.
