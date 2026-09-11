@@ -12,7 +12,7 @@ Chunwei's personal Claude skill collection, packaged as a Claude Code plugin
   properties. Reusable across any project with a remark/rehype Markdown pipeline.
 - **[update-design-index](skills/update-design-index/SKILL.md)** — a portable pre-upload doc-sync skill:
   keeps a `design/` reference index and design docs current before a push or PR, and
-  self-bootstraps the `design/` scaffolding + a `CLAUDE.md` pointer on a fresh project.
+  reuses project conventions, initializing missing docs when needed. It leaves edits uncommitted.
 - **[graphviz-diagrams](skills/graphviz-diagrams/SKILL.md)** — a Graphviz DOT style system
   for arbitrary figures (pipelines, layered systems, flowcharts, trees, model
   architectures): pastel role-keyed blocks, grouping clusters, junction nodes, bypass
@@ -23,8 +23,9 @@ Chunwei's personal Claude skill collection, packaged as a Claude Code plugin
   fresh-context reviewer when available, validates evidence-backed findings, and remains
   review-only unless fixes are explicitly requested.
 - **[complete-report](skills/complete-report/SKILL.md)** — completes Markdown and org-mode
-  reports by scanning `<<placeholder>>` markers, proposing replacements for review, then
-  filling approved prose, tables, diagrams, code excerpts, or math.
+  reports by identifying actionable `<<placeholder>>` markers and filling source-backed
+  content in the surrounding style. It preserves Org targets and literal examples; review
+  gates apply when requested.
 - **[explain-with-html](skills/explain-with-html/SKILL.md)** — builds Starlight learning
   guides for concepts, papers, tools, and GitHub projects: a short first-success path,
   source-backed walkthrough, worked example, focused practice, and a new-case check.
@@ -33,7 +34,7 @@ Chunwei's personal Claude skill collection, packaged as a Claude Code plugin
   TypeScript starter and native/static fallbacks where a renderer extension is absent.
 - **[anki-card](skills/anki-card/SKILL.md)** — creates concise, copy-ready Anki cards as
   valid Emacs Org-mode headings. English vocabulary and phrase formats live in a dedicated
-  reference so more study domains can be added independently.
+  reference with the exact Org output templates.
 - **[skill-test-runner](skills/skill-test-runner/SKILL.md)** — runs a target Codex skill
   against a specific prompt in an isolated workspace, preserves the response and artifact
   evidence, and hands semantic evaluation and optional fixes back to the parent agent.
@@ -79,12 +80,12 @@ Run it from the main checkout — it refuses to install from a linked worktree, 
 It is convergent and re-runnable — run it again after adding, removing, or renaming a
 skill, and the entries from the previous run are pruned. It:
 
-- **Codex** — symlinks each `skills/<name>/` into `~/.codex/skills/<name>` (that path is
-  not configurable). Per-skill rather than the whole directory, so Codex's bundled
-  `~/.codex/skills/.system/` stays visible; a pre-existing real directory is skipped
-  with a warning.
+- **Codex** — symlinks each `skills/<name>/` into `~/.codex/skills/<name>` (the installer
+  uses this default location). Per-skill rather than the whole directory, so Codex's bundled
+  `~/.codex/skills/.system/` stays visible; a pre-existing real directory or symlink to another source is skipped
+  with a warning. Only directories containing `SKILL.md` are installed.
 - **pi** — rewrites `~/.pi/agent/settings.json` so its `skills` array points at this
-  repo's `skills/` instead of any other chun-claude path (a fresh
+  repo's `skills/` instead of recognized historical checkout or plugin-cache registrations (a fresh
   `settings.json.before-chun-claude.bak` is written whenever the file changes).
 - **Claude** — nothing to link; the plugin loads via `marketplace.json`. The script just
   reminds you to run `/plugin marketplace update chun-claude` if the cache is stale.
@@ -100,6 +101,8 @@ Each skill also carries an `agents/openai.yaml` sidecar with Codex-only display 
   plugin.json          # plugin manifest
   marketplace.json     # marketplace entry (source "./")
 install.sh             # mirror skills/ to Codex and pi
+scripts/               # validated pi registration helper
+tests/                 # installer and Markdown recipe regressions
 commands/
   anki-vocabulary.md   # Claude wrapper for one English word
   anki-phrase.md       # Claude wrapper for one English phrase
@@ -107,6 +110,7 @@ skills/
   chun-markdown/
     SKILL.md
     references/        # detail docs loaded on demand
+    assets/            # reusable fence parser
     agents/
       openai.yaml      # Codex-only metadata; ignored by Claude and pi
   update-design-index/
@@ -123,6 +127,7 @@ skills/
     agents/
   complete-report/
     SKILL.md
+    references/
     agents/
   explain-with-html/
     SKILL.md
@@ -140,3 +145,30 @@ skills/
     references/
     agents/
 ```
+
+## Validation
+
+Run the Python suites and dependency-free Markdown checks:
+
+```bash
+python3 -m unittest discover -s tests -p 'test_*.py'
+python3 -m unittest discover -s skills/skill-test-runner/scripts -p 'test_*.py'
+python3 -m unittest discover -s skills/explain-with-html/scripts -p 'test_*.py'
+node --test tests/test_markdown_recipes.mjs
+```
+
+Installer tests redirect a copied script to temporary configuration directories. They never
+run against installed skills or live pi settings. Invalid pi settings are rejected before
+registration changes. Browser/template validation is described in the explainer references.
+
+The optional renderer integration tests extract and execute the documented recipes. Supply a
+Node dependency directory containing `react`, `react-dom`, `dompurify`, `jsdom`, `esbuild`,
+`unified`, `remark-parse`, and `unist-util-visit`:
+
+```bash
+SKILL_RECIPE_NODE_MODULES=/absolute/path/to/node_modules node --test tests/test_markdown_rendering.mjs
+```
+
+Without that variable, these optional tests report a skip. They exercise heading position,
+server rendering, SVG sanitization, and error fallback; they do not test Graphviz's own layout
+engine or a complete host integration.

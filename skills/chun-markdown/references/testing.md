@@ -1,8 +1,8 @@
 # Testing the pure remark plugins
 
 The remark plugins are pure AST transforms — no DOM, no renderer — so they're cheap to
-unit-test with Vitest. The renderable *components* need a DOM/renderer and are covered by
-the build typecheck instead; don't drag them into these unit tests.
+unit-test with Vitest. Test renderable components separately with server rendering and a DOM/browser; typechecking
+alone does not verify SVG sanitization, rendering failures, or valid element nesting.
 
 ## Config: scope the include glob to the plugin dir
 
@@ -84,3 +84,10 @@ describe('remarkTodoKeywords', () => {
 - For the **fence-attribute** plugin: assert `node.data.hProperties['data-render']` etc.
   are stamped from a `{render, caption="x"}` meta string, and that a fence with no meta is
   left untouched.
+
+## Recipe regression checks
+
+The repository's `tests/test_markdown_recipes.mjs` exercises quoted metadata and opt-in
+dispatch from the shared helper. For renderer changes, also exercise server rendering without
+`document`, malicious SVG attributes/URLs, error fallback, and unmount handling. Include a
+heading with an inline element before a later text node starting with TODO: it must stay literal.

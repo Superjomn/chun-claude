@@ -19,19 +19,26 @@ fi
 REPO="$SCRIPT_DIR"
 
 # --- Codex -------------------------------------------------------------------
-# ~/.codex/skills is not configurable, so link each skill in individually.
+# Link each skill individually to preserve other installed skills.
 # Per-skill (not the whole dir) so ~/.codex/skills/.system stays visible.
 CODEX_SKILLS="$HOME/.codex/skills"
-mkdir -p "$CODEX_SKILLS"
 
 names=()
 for dir in "$REPO"/skills/*/; do
+  [ -f "$dir/SKILL.md" ] || continue
   names+=("$(basename "$dir")")
 done
 if [ ${#names[@]} -eq 0 ]; then
   echo "error: no skills found under $REPO/skills" >&2
   exit 1
 fi
+
+# Validate pi settings before changing any registration.
+PI_SETTINGS="$HOME/.pi/agent/settings.json"
+if [ -f "$PI_SETTINGS" ] && command -v python3 >/dev/null 2>&1; then
+  python3 "$REPO/scripts/update_pi_settings.py" "$PI_SETTINGS" "$REPO" --check
+fi
+mkdir -p "$CODEX_SKILLS"
 
 # Prune symlinks we previously made whose skill no longer exists (renames).
 for link in "$CODEX_SKILLS"/*; do
@@ -53,6 +60,7 @@ done
 linked=0
 skipped=0
 for dir in "$REPO"/skills/*/; do
+  [ -f "$dir/SKILL.md" ] || continue
   dir="${dir%/}"
   name="$(basename "$dir")"
   target="$CODEX_SKILLS/$name"
@@ -61,6 +69,16 @@ for dir in "$REPO"/skills/*/; do
     skipped=$((skipped + 1))
     continue
   fi
+  if [ -L "$target" ]; then
+    case "$(readlink "$target")" in
+      "$REPO"/skills/*) ;;
+      *)
+        echo "warning: $target links to another source; skipping" >&2
+        skipped=$((skipped + 1))
+        continue
+        ;;
+    esac
+  fi
   ln -sfn "$dir" "$target"
   linked=$((linked + 1))
 done
@@ -68,40 +86,12 @@ echo "codex: linked $linked skill(s) into $CODEX_SKILLS"
 
 # --- pi ----------------------------------------------------------------------
 # Point pi's skills list at the repo instead of the stale plugin cache snapshot.
-PI_SETTINGS="$HOME/.pi/agent/settings.json"
 if [ ! -f "$PI_SETTINGS" ]; then
   echo "pi: $PI_SETTINGS not found; skipping"
 elif ! command -v python3 >/dev/null 2>&1; then
   echo "pi: python3 not found; skipping $PI_SETTINGS" >&2
 else
-  REPO="$REPO" PI_SETTINGS="$PI_SETTINGS" python3 -c '
-import json, os, shutil, sys
-
-path = os.environ["PI_SETTINGS"]
-repo_skills = os.path.join(os.environ["REPO"], "skills")
-
-try:
-    with open(path) as f:
-        settings = json.load(f)
-except ValueError as e:
-    sys.exit("pi: %s is not valid JSON (%s); leaving it alone" % (path, e))
-
-skills = settings.get("skills", [])
-kept = [s for s in skills if "chun-claude" not in s and s != repo_skills]
-kept.append(repo_skills)
-
-if kept != skills:
-    shutil.copyfile(path, path + ".before-chun-claude.bak")
-    settings["skills"] = kept
-    tmp = path + ".tmp"
-    with open(tmp, "w") as f:
-        json.dump(settings, f, indent=2)
-        f.write("\n")
-    os.replace(tmp, path)
-    print("pi: updated %s -> %s" % (path, repo_skills))
-else:
-    print("pi: already up to date (%s)" % repo_skills)
-'
+  python3 "$REPO/scripts/update_pi_settings.py" "$PI_SETTINGS" "$REPO"
 fi
 
 # --- Claude ------------------------------------------------------------------

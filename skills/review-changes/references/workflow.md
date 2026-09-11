@@ -1,7 +1,6 @@
 # Change Review Workflow
 
-Follow every step. Keep discovery and review read-only unless the user explicitly asks for
-fixes.
+Use the steps relevant to the requested review. Keep review read-only unless fixes are requested.
 
 ## 1. Resolve the target and comparison base
 
@@ -56,8 +55,9 @@ usable, do not guess. Review the available staged, unstaged, untracked, or expli
 identified changes and state that committed branch changes could not be compared to an
 integration base.
 
-Separately include staged, unstaged, and untracked work so a branch review covers the
-complete current state:
+For a general current-state or branch review, also include staged, unstaged, and untracked
+work. For an explicitly selected commit, range, or change category, inspect other state only
+as context and report findings within the selected scope:
 
 ```bash
 git diff --cached
@@ -71,7 +71,8 @@ committed-change or merge-base comparison was unavailable.
 
 ## 2. Inventory the complete change
 
-Capture enough information to prove that no change category was silently skipped:
+Inventory all changes within the resolved scope. Choose relevant commands; do not repeat
+identical diff reads from target discovery:
 
 ```bash
 git status --short

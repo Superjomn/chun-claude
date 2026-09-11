@@ -14,7 +14,7 @@ export function myPlugin() {
   return (tree: unknown) => {
     visit(tree as never, 'text', (node: any, index: number | undefined, parent: any) => {
       // 1. Position/context guards — bail fast on the common case.
-      if (index == null || !parent || parent.type !== 'heading') return
+      if (index !== 0 || !parent || parent.type !== 'heading') return
 
       // 2. Match.
       const m = /^(TODO|DONE)\s+/.exec(node.value)
@@ -27,7 +27,7 @@ export function myPlugin() {
         data: { hName: 'span', hProperties: { className: ['todo-keyword'], 'data-keyword': m[1] } },
         children: [{ type: 'text', value: m[1] }],
       }
-      const rest = node.value.slice(m[0].length - (m[0].length - m[1].length)) // keep trailing space
+      const rest = node.value.slice(m[1].length) // keep trailing space
       const replacement = rest ? [badge, { type: 'text', value: rest }] : [badge]
 
       // 4. Splice + SKIP past the inserted nodes so the visitor doesn't re-enter them.
@@ -87,19 +87,18 @@ visit(tree as never, 'paragraph', (node: any) => {
 This is the enabler for babel-style fence parameters, since the renderer drops the
 info-string. Parse `node.meta` once and stamp `hProperties`:
 
+Copy [fence-attributes.mjs](../assets/fence-attributes.mjs) into the host project and import
+its parser. It handles quoted spaces, commas, escaped quotes, and explicit boolean values.
+Only supported keys become DOM attributes; malformed input enables no rendering. The
+`render`, `figure`, and `hide` flags accept bare flags or unquoted `true`/`false`.
+
 ```ts
+import { parseFenceAttributes } from './fence-attributes.mjs'
+
 visit(tree as never, 'code', (node: any) => {
-  if (!node.meta) return
-  const flags: Record<string, unknown> = {}
-  // grammar: `{render, hide, caption="Fig 1"}`
-  const body = node.meta.replace(/^\{|\}$/g, '')
-  for (const part of body.split(/[,\s]+/).filter(Boolean)) {
-    const kv = /^([\w-]+)=(.*)$/.exec(part)
-    if (kv) flags[`data-${kv[1]}`] = kv[2].replace(/^"|"$/g, '')
-    else flags[`data-${part}`] = true
-  }
+  const attributes = parseFenceAttributes(node.meta)
   node.data = node.data || {}
-  node.data.hProperties = { ...(node.data.hProperties || {}), ...flags }
+  node.data.hProperties = { ...(node.data.hProperties || {}), ...attributes }
 })
 ```
 

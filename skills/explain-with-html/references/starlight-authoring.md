@@ -6,11 +6,11 @@ figures, and domain calculations.
 
 ## Scaffold and validate
 
-Run the utility from the skill directory:
+Resolve the utility relative to the installed skill directory, independently of the site cwd:
 
 ```bash
-python3 scripts/explainer.py init /path/to/site --title "Site title"
-python3 scripts/explainer.py check /path/to/site
+python3 /absolute/path/to/explain-with-html/scripts/explainer.py init /path/to/site --title "Site title"
+python3 /absolute/path/to/explain-with-html/scripts/explainer.py check /path/to/site
 ```
 
 `init` accepts a missing or empty directory and refuses a non-empty target. It copies an
@@ -18,10 +18,14 @@ exact-version npm package with Astro, Starlight, TypeScript, Astro Check, and Pl
 Install dependencies with `npm ci`, then install Playwright's managed browser with
 `npm run test:install` before the first browser-test run.
 
-`check` is a fast structural check. It verifies the package contract, Starlight config,
+`check` is a strict structural check of the bundled starter contract, including its pinned
+versions. Use it for a fresh scaffold, not to force an existing project to adopt these
+versions or file names. Existing sites use their own validation commands. It verifies the package contract, Starlight config,
 content collection, at least one content route, unresolved scaffold markers, and accidental
 references to the removed `_explainer` kit. It does not replace `npm run check`, browser
-tests, or the production build.
+tests, or the production build. For a new site, run `npm run check`, `npm test`, and
+`npm run build` from the site root. Replace starter-specific smoke-test selectors and
+content expectations with checks of the authored routes as the placeholder lesson is replaced.
 
 ## Route design
 

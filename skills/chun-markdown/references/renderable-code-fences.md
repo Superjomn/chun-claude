@@ -1,115 +1,87 @@
 # Renderable code fences
 
-A "renderable" fence is a fenced code block whose *content* is rendered into something
-richer than syntax-highlighted text — a mermaid diagram, a graphviz `dot` graph, a
-matplotlib/python figure. The whole mechanism is one dispatch point plus one
-async-render component per renderer.
-
-## The dispatcher
-
-Register a single component for `code` nodes. Extract the language from the
-`language-<lang>` class the parser emits, then branch:
+Use the host's block-level rendering hook. A React Markdown `code` renderer sits inside a
+`pre`; returning a figure there creates invalid nesting. This sketch dispatches from `pre`
+and leaves the ordinary code/highlighting path intact. Copy the
+[fence helpers](../assets/fence-attributes.mjs) into the host project first.
 
 ```tsx
-import type { Components } from 'react-markdown'
+import { Children, isValidElement } from 'react'
+import type { ReactElement } from 'react'
+import { shouldRenderFence } from './fence-attributes.mjs'
 
-export const CodeBlock: Components['code'] = function CodeBlock({ className, children, ...props }) {
-  const lang = /language-(\w+)/.exec(className || '')?.[1]
+type CodeProps = { className?: string; children?: unknown } & Record<string, unknown>
 
-  if (lang === 'mermaid') return <MermaidBlock  code={text(children)} />
-  if (lang === 'dot')     return <GraphvizBlock code={text(children)} />
-  if (lang === 'matplotlib' || lang === 'python') {
-    // Only render as a figure when the author opted in via a fence attribute
-    // (see remark-plugin-patterns.md pattern C); otherwise fall through to highlight.
-    if ((props as any)['data-figure']) return <FigureBlock code={text(children)} />
-  }
-
-  // Known language → syntax highlight; else plain <code>.
-  const resolved = resolveLang(lang)
-  if (resolved) {
-    const html = highlight(text(children), resolved)
-    return <code className={`hljs language-${resolved}`} dangerouslySetInnerHTML={{ __html: html }} />
-  }
-  return <code className={className} {...props}>{children}</code>
+export function FenceBlock({ children }: { children?: React.ReactNode }) {
+  const child = Children.toArray(children)[0]
+  if (!isValidElement(child)) return <pre>{children}</pre>
+  const props = (child as ReactElement<CodeProps>).props
+  const lang = /language-([\w-]+)/.exec(props.className || '')?.[1]
+  if (!shouldRenderFence(lang, props)) return <pre>{children}</pre>
+  const code = String(props.children ?? '').replace(/\n$/, '')
+  const caption = typeof props['data-caption'] === 'string' ? props['data-caption'] : undefined
+  if (lang === 'dot') return <figure><GraphvizBlock code={code} />{caption && <figcaption>{caption}</figcaption>}</figure>
+  if (lang === 'mermaid') return <MermaidBlock code={code} />
+  // Python/matplotlib: resolve a prebuilt figure using the host's artifact mapping.
+  // Until an artifact exists, keep the source visible. Do not execute it during rendering.
+  return <pre>{children}</pre>
 }
-
-const text = (children: unknown) => String(children).replace(/\n$/, '')
 ```
 
-Notes:
-- Trim the trailing newline (`replace(/\n$/, '')`) — the parser appends one to fenced
-  content.
-- Branch on `lang` first; the highlight/plain fallthrough handles everything else.
-- If you support fence attributes, read them off `props` (`data-*`), which requires the
-  `node.meta` → `hProperties` remark plugin (info-strings don't reach the component
-  otherwise). See `remark-plugin-patterns.md` pattern C.
+Register `FenceBlock` as the host's `pre` component and preserve its existing props/classes
+when adapting this sketch. `MermaidBlock` is a host-supplied renderer with strict security
+and error fallback. The metadata parser from [remark patterns](remark-plugin-patterns.md)
+must run first. Inline code never enters this block dispatcher.
 
-## The async-render component template
+## Graphviz component
 
-A renderable component (diagram or figure) shares a recurring shape:
-
-1. **Dynamic import** the heavy renderer once (module-scope singleton + in-flight promise;
-   don't cache a *rejected* promise, or one failed chunk fetch poisons the session).
-2. **Track theme** via a `MutationObserver` on `document.documentElement`'s `data-theme`
-   (plus a `prefers-color-scheme` media query), so a light/dark toggle re-renders.
-3. **Render asynchronously** into SVG/markup, guarding against unmount with a `cancelled`
-   flag; on error, show the message and fall back to the raw source in a `<pre>`.
-4. **Clean up** any orphan DOM the renderer injects on unmount/error.
-
-Sketch for a `GraphvizBlock` (mirrors a mermaid-style component; the renderer here is
-`@hpcc-js/wasm` / `viz.js`, but the *shape* is renderer-agnostic):
+This client rendering example is safe to server-render: its first output is a loading state
+and all browser work happens in an effect. Install the host-compatible Graphviz and DOMPurify
+packages when adding this renderer; this skill does not install them automatically.
 
 ```tsx
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useState } from 'react'
+import DOMPurify from 'dompurify'
 
-let vizLoad: Promise<any> | null = null
+type Viz = { layout: (code: string, format: string, engine: string) => string }
+let vizLoad: Promise<Viz> | null = null
 function getViz() {
   if (!vizLoad) {
     vizLoad = import('@hpcc-js/wasm/graphviz')
       .then((m) => m.Graphviz.load())
-      .catch((e) => { vizLoad = null; throw e })  // don't cache rejection
+      .catch((e) => { vizLoad = null; throw e })
   }
   return vizLoad
 }
 
-function useTheme() {
-  const read = () => document.documentElement.getAttribute('data-theme') ?? 'light'
-  const [theme, setTheme] = useState(read)
-  useEffect(() => {
-    const obs = new MutationObserver(() => setTheme(read()))
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
-    return () => obs.disconnect()
-  }, [])
-  return theme
-}
-
 export function GraphvizBlock({ code }: { code: string }) {
-  const theme = useTheme()
   const [state, setState] = useState<{ status: 'loading' } | { status: 'ok'; svg: string } | { status: 'err'; msg: string }>({ status: 'loading' })
-
   useEffect(() => {
     let cancelled = false
     setState({ status: 'loading' })
     getViz()
-      .then((viz) => { if (!cancelled) setState({ status: 'ok', svg: viz.layout(code, 'svg', 'dot') }) })
+      .then((viz) => {
+        if (cancelled) return
+        const svg = DOMPurify.sanitize(viz.layout(code, 'svg', 'dot'), {
+          USE_PROFILES: { svg: true, svgFilters: true },
+        })
+        setState({ status: 'ok', svg })
+      })
       .catch((e) => { if (!cancelled) setState({ status: 'err', msg: String(e) }) })
     return () => { cancelled = true }
-  }, [code, theme])  // theme in deps so a toggle re-lays-out with themed colors
+  }, [code])
 
-  if (state.status === 'loading') return <div className="diagram-loading">Rendering…</div>
-  if (state.status === 'err') return <div className="diagram-error"><div>{state.msg}</div><pre>{code}</pre></div>
-  // Safe: SVG generated locally from author's own source.
+  if (state.status === 'loading') return <div role="status">Rendering…</div>
+  if (state.status === 'err') return <div><p>{state.msg}</p><pre>{code}</pre></div>
   return <div className="diagram" dangerouslySetInnerHTML={{ __html: state.svg }} />
 }
 ```
 
-A matplotlib/python `FigureBlock` follows the same skeleton, differing only in the
-renderer (e.g. a Pyodide worker or a build-time image), and often gates on a fence
-attribute (`{figure}` / `{render}`) so ordinary python fences stay syntax-highlighted.
+Sanitize generated inline SVG even when the DOT was authored locally. Mermaid should also
+use strict security and sanitization at the injection boundary. Keep source/error text escaped.
+Static image embedding is an alternative to inline SVG. Theme handling belongs to the host:
+a light panel works in both themes; a CSS inversion rule requires checking actual colors.
+Re-render on theme changes only if the renderer actually uses theme-specific parameters.
 
-## Security
-
-These components inject renderer-produced SVG via `dangerouslySetInnerHTML`. That is only
-acceptable because the SVG is generated locally from the *author's own* fence content
-(and, for mermaid, with `securityLevel: 'strict'`). Never inject markup derived from
-untrusted input this way.
+Python execution is a separate authoring operation requiring a suitable execution environment
+and task authorization. Neither `{figure}` nor `{render}` makes arbitrary source safe to run.
