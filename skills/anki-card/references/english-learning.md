@@ -57,7 +57,7 @@ Example shape:
   3. We must follow the directive from headquarters.
      我们必须遵循总部的指令。
 - *Synonyms:* order, instruction, command, mandate
-- *Antonyms:* suggestion, request, proposal
+- *Antonyms:* None
 - *Usage Tips:* Often used for formal instructions in business, military, or government contexts.
 ```
 

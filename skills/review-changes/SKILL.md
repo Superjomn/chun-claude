@@ -10,12 +10,9 @@ fresh reviewer so the evaluator is separate from the implementer. Give that revi
 task and repository context plus access to the actual change, but do not reveal the
 implementation discussion, prior conclusions, or an expected verdict.
 
-Before reviewing, read both reference files completely:
-
-1. [`references/workflow.md`](references/workflow.md) for target discovery, context
-   gathering, independent review, validation, and reporting.
-2. [`references/rubric.md`](references/rubric.md) for impact-based severity, relevant
-   review categories, and false-positive controls.
+Read [workflow](references/workflow.md) to resolve the requested scope and review it.
+Consult [rubric](references/rubric.md) when assessing severity or uncertain findings.
+Preserve explicitly selected commits, ranges, and staged/unstaged targets.
 
 Report findings first, ordered by severity. Every finding must include a precise location,
 concrete evidence or failure scenario, impact, and focused remediation. Do not invent
