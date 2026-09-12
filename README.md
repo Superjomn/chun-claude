@@ -26,12 +26,11 @@ Chunwei's personal Claude skill collection, packaged as a Claude Code plugin
   reports by identifying actionable `<<placeholder>>` markers and filling source-backed
   content in the surrounding style. It preserves Org targets and literal examples; review
   gates apply when requested.
-- **[explain-with-html](skills/explain-with-html/SKILL.md)** — builds Starlight learning
-  guides for concepts, papers, tools, and GitHub projects: a short first-success path,
-  source-backed walkthrough, worked example, focused practice, and a new-case check.
-  Composes `graphviz-diagrams` for complex figures and `chun-markdown` for rich content,
-  including source-linked code excerpts and accessible sidenotes. Uses the bundled
-  TypeScript starter and native/static fallbacks where a renderer extension is absent.
+- **[explain-with-html](skills/explain-with-html/SKILL.md)** — authors source-grounded
+  Cortex Markdown/MDX lessons: one continuous page per post, worked examples, focused
+  practice, and verified wiki links to indexed source notes. Cortex owns shared React
+  components, figure sizing/expansion, syntax highlighting, validation, and static export;
+  content repositories retain lesson-specific interactions, assets, and evidence.
 - **[anki-card](skills/anki-card/SKILL.md)** — creates concise, copy-ready Anki cards as
   valid Emacs Org-mode headings. English vocabulary and phrase formats live in a dedicated
   reference with the exact Org output templates.
@@ -132,8 +131,6 @@ skills/
   explain-with-html/
     SKILL.md
     references/
-    assets/
-    scripts/
     agents/
   anki-card/
     SKILL.md
@@ -153,13 +150,12 @@ Run the Python suites and dependency-free Markdown checks:
 ```bash
 python3 -m unittest discover -s tests -p 'test_*.py'
 python3 -m unittest discover -s skills/skill-test-runner/scripts -p 'test_*.py'
-python3 -m unittest discover -s skills/explain-with-html/scripts -p 'test_*.py'
 node --test tests/test_markdown_recipes.mjs
 ```
 
 Installer tests redirect a copied script to temporary configuration directories. They never
 run against installed skills or live pi settings. Invalid pi settings are rejected before
-registration changes. Browser/template validation is described in the explainer references.
+registration changes. Cortex collection validation and export commands are described in the explainer references.
 
 The optional renderer integration tests extract and execute the documented recipes. Supply a
 Node dependency directory containing `react`, `react-dom`, `dompurify`, `jsdom`, `esbuild`,

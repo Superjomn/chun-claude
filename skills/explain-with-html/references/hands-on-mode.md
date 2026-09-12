@@ -55,9 +55,10 @@ A useful hands-on progression usually:
 6. recomposes the details into a predictive final model.
 
 Treat this as a reasoning pattern, not mandatory page headings. Maintain stable terminology,
-visual encodings, and example state throughout. If the core path becomes too large for one
-navigable standalone page, split it into linked chapters or pages rather than reducing later
-parts to a summary. State what each page assumes and carries forward.
+visual encodings, and example state throughout. Keep one continuous page per post even for a deep walkthrough: organize the path with
+headings, an outline, and section links rather than reducing later parts to a summary.
+Use collapsible sections for optional detail. Split only on explicit request or into genuinely
+independent posts; keep prerequisites and terminology clear.
 
 ## Keep practice proportional to the request
 

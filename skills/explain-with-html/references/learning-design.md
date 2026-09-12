@@ -11,7 +11,7 @@ Before authoring, determine from the request and available context:
   state, hierarchy, comparison, or transformation;
 - the observable outcome: what the reader should be able to explain, predict, run, or change;
 - their available time and environment, when known;
-- whether the topic belongs on one route or needs linked chapters.
+- the section order within one continuous post.
 
 Infer low-risk details instead of blocking on a questionnaire. State consequential assumptions
 briefly. Offer a short first-success path before optional depth; time estimates are estimates,
@@ -22,7 +22,7 @@ not promises. Reuse an existing learning collection instead of scaffolding a sit
 | Understand a concept, paper, or unfamiliar idea | One concrete example, mechanism, boundary, and transfer check | This reference; visual patterns for a figure |
 | Learn a GitHub project or tool | Follow one real use case from entry point to observable result | [Repository walkthrough](repository-walkthrough.md) |
 | Practice, implement, or investigate in depth | Predict, attempt, observe, explain, then vary one condition | [Hands-on mode](hands-on-mode.md) |
-| Use complex figures or richer authoring | Compose the existing companion skills with the host renderer | [Skill integrations](skill-integrations.md) |
+| Use complex figures or richer authoring | Compose the existing companion skills with the host renderer | [Skill integrations](cortex-authoring.md) |
 
 Combine modes when useful; do not load every reference for every lesson. For unfamiliar or
 version-sensitive claims, inspect primary sources and separate evidence, inference, and
@@ -41,9 +41,10 @@ Use a teaching spine appropriate to the subject:
 7. finish with a new-case check, its explained answer, and the invariant worth keeping.
 
 This is a reasoning order, not a fixed set of headings. Keep one coherent learning path.
-When the required depth no longer fits a navigable page, split it into linked chapters and
-state what each chapter assumes and carries forward. Do not duplicate the same lesson on a
-landing page and its child routes.
+Prefer one continuous page per post. Use clear section headings and in-page links to keep
+long explanations navigable without losing depth. Put optional detail in collapsible sections.
+Split only on explicit request or when the result is independently useful posts; do not create
+a landing page plus required child chapters merely because the explanation is long.
 
 Introduce a high-value relationship figure near its first mention, before the detailed prose
 that depends on it. Prioritize sequence, architecture, ownership, causality, hierarchy, and
@@ -58,7 +59,7 @@ implementing a diagram, chart, trace, or explorer.
 
 - Use responsive inline SVG for small diagrams and plots; use `graphviz-diagrams` for
   clustered architectures, dependency graphs, branching flows, and layouts requiring ports
-  or bypass edges. Follow the integration reference for DOT rendering in Starlight.
+  or bypass edges. Follow the integration reference for DOT rendering in Cortex.
 - Use semantic HTML for cards, grids, timelines, and exact comparison tables.
 - Use Canvas only for dense or continuously updated graphics, with an adjacent textual model.
 - Use MathML or the host renderer for structured equations.
