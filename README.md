@@ -32,8 +32,9 @@ Chunwei's personal Claude skill collection, packaged as a Claude Code plugin
   components, figure sizing/expansion, syntax highlighting, validation, and static export;
   content repositories retain lesson-specific interactions, assets, and evidence.
 - **[anki-card](skills/anki-card/SKILL.md)** — creates concise, copy-ready Anki cards as
-  valid Emacs Org-mode headings. English vocabulary and phrase formats live in a dedicated
-  reference with the exact Org output templates.
+  valid Emacs Org-mode headings for English vocabulary, phrases, and specific knowledge.
+  Dedicated references cover English templates and chun-anki flip/cloze notes, with guidance
+  on recall granularity, formulas, and existing figures.
 - **[skill-test-runner](skills/skill-test-runner/SKILL.md)** — runs a target Codex skill
   against a specific prompt in an isolated workspace, preserves the response and artifact
   evidence, and hands semantic evaluation and optional fixes back to the parent agent.

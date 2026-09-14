@@ -3,6 +3,11 @@
 Use this reference only for English vocabulary and phrase cards. The successful response
 must follow the shared output contract in `SKILL.md` and one template below.
 
+- Accept exactly one English word or phrase. If the input clearly requests multiple
+  English cards, ask for one item and do not emit a partial card.
+- Prefer the primary learner-relevant meaning when an item is ambiguous. Keep the card
+  compact and do not add fields outside the selected template.
+
 ## Vocabulary
 
 Use this mode when the input is a single English word.
