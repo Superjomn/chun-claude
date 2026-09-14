@@ -126,8 +126,11 @@ Introduce an equation as a compressed version of a relationship the reader has a
 Visually bind each term to its meaning through matching labels or restrained color accents.
 Then substitute one concrete case and show units through the calculation.
 
-Use plain HTML for short expressions and MathML or the host renderer for structured math.
-Never ship raw TeX syntax to a page with no TeX renderer.
+Use plain HTML for short expressions. In Cortex lessons, preserve structured notation as
+KaTeX source using `$…$` inline or display `$$` delimiters on separate lines. Bind terms to
+the worked example in nearby prose, and let a wide display equation scroll inside its column.
+Never ship raw TeX to an unverified renderer or replace it with visually similar Unicode just
+to silence a compiler error.
 
 ## Tables and comparison
 

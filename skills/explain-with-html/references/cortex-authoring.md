@@ -50,6 +50,29 @@ Unsupported languages remain safely escaped plain text; do not label schematic I
 real language merely to obtain color.
 Prefer one page per post with hash links between its sections. Use root-relative post links and `@cortex/lessons/assets`'s `asset(path)` for local figures.
 
+## Math
+
+Cortex lessons use `remark-math` and KaTeX. Write inline expressions with `$…$`. Put display
+delimiters on their own lines so the expression is unambiguously parsed as display math:
+
+```mdx
+The task-level mean is $\widehat\Delta$.
+
+$$
+z=\frac{\widehat\Delta}{\widehat\sigma_\delta/\sqrt{|\mathcal D_{sub}|}}. \tag{13}
+$$
+```
+
+Keep TeX in Markdown text, outside backticks and code fences. Preserve the source notation;
+do not convert fractions, cases, sums, subscripts, or tags into Unicode lookalikes or custom
+HTML merely to make MDX compile. A parse failure around `{` inside TeX indicates that the
+lesson compiler is missing its math plugin or the expression is outside math delimiters.
+
+`check` and `build` prove compilation and export, not visual math. In hidden Cortex or the
+exported site, verify `.katex` and `.katex-display` exist, `.katex-error` does not, tags remain
+beside rather than over equations, and wide display math scrolls inside the lesson column at
+the narrow viewport. Standalone exports carry their own KaTeX stylesheet and fonts.
+
 Collection registration in Cortex is explicit because custom native components run as
 trusted application code. The skill should not silently register unrelated collections.
 
