@@ -47,6 +47,9 @@ or scaffold Astro/Starlight infrastructure.
 
 Use `GraphvizFigure` for diagrams: its default preserves intrinsic dimensions and fits the
 viewport, with an accessible expand/zoom view for detail. Do not force diagrams to full width.
+Preserve source TeX for mathematical explanations. Cortex lessons render inline `$…$` and
+display math whose `$$` delimiters are on separate lines; do not replace structured equations
+with Unicode approximations, code blocks, or styled prose to avoid an MDX parse error.
 Declare fenced-code languages and the `lang`/`language` props on code components for syntax
 highlighting; use `text` for schematic formats without a supported grammar.
 
@@ -60,6 +63,9 @@ Run Cortex's `cortex-lessons check COLLECTION` and `cortex-lessons build COLLECT
 (or `node /path/to/mdblog/packages/lessons/cli.mjs` with the same arguments). Exercise changed interactions
 and inspect narrow, laptop, and wide layouts in Cortex or the exported site. When testing
 Cortex, keep Electron hidden and inspect screenshots.
+For lessons containing math, verify rendered `.katex` and `.katex-display` elements, zero
+`.katex-error` elements, readable equation tags, and internal scrolling rather than page
+overflow at the narrow viewport. Compilation alone does not prove that TeX rendered.
 
 For Complete Report, edit only the candidate workspace, include relevant component changes,
 and preserve source grounding. Cortex performs preview/diff/apply and checks for stale source.
