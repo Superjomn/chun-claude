@@ -1,0 +1,6 @@
+interface:
+  display_name: "Create Slidev"
+  short_description: "Create and refine source-backed Slidev decks"
+  default_prompt: "Use $create-slidev to turn my topic, outline, and sources into a light-theme deck and help me refine it."
+policy:
+  allow_implicit_invocation: true

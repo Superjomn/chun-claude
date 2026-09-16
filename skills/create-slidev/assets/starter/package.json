@@ -1,0 +1,8 @@
+{
+  "name": "slidev-deck",
+  "private": true,
+  "scripts": {
+    "dev": "slidev slides.md",
+    "build": "slidev build slides.md"
+  }
+}
