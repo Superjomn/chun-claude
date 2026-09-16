@@ -1,10 +1,13 @@
 # chun-claude
 
 Chunwei's personal Claude skill collection, packaged as a Claude Code plugin
-*marketplace*. Eight skills today, growing over time.
+*marketplace*. Nine skills today, growing over time.
 
 ## Skills
 
+- **[create-slidev](skills/create-slidev/SKILL.md)** — creates and refines Slidev decks
+  from topics, outlines, and sources. Asks about reading versus presenting, defaults new
+  decks to a light theme, and includes a starter and Playwright layout audit helper.
 - **[chun-markdown](skills/chun-markdown/SKILL.md)** — a portable, org-mode-like Markdown
   enrichment flavor and the remark/rehype recipes to implement it: renderable code fences
   (mermaid / graphviz `dot` / matplotlib figures), babel-style fence attributes, `:::note`
@@ -62,7 +65,7 @@ Add the local marketplace and install the plugin:
 /plugin install chun-claude@chun-claude
 ```
 
-(Or add it by its git remote once pushed.) After install, all eight skills appear in the
+(Or add it by its git remote once pushed.) After install, all nine skills appear in the
 skill list and trigger on their descriptions.
 
 ## Other backends (Codex, pi)
@@ -107,6 +110,12 @@ commands/
   anki-vocabulary.md   # Claude wrapper for one English word
   anki-phrase.md       # Claude wrapper for one English phrase
 skills/
+  create-slidev/
+    SKILL.md
+    references/        # content, layout, and verification
+    assets/starter/    # light-theme Slidev starter
+    scripts/           # Playwright layout audit
+    agents/
   chun-markdown/
     SKILL.md
     references/        # detail docs loaded on demand
