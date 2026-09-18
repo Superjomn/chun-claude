@@ -13,9 +13,9 @@ Chunwei's personal Claude skill collection, packaged as a Claude Code plugin
   (mermaid / graphviz `dot` / matplotlib figures), babel-style fence attributes, `:::note`
   / `:::warning` callout directives, TODO/DONE heading badges, and doc-level YAML
   properties. Reusable across any project with a remark/rehype Markdown pipeline.
-- **[update-design-index](skills/update-design-index/SKILL.md)** — a portable pre-upload doc-sync skill:
-  keeps a `design/` reference index and design docs current before a push or PR, and
-  reuses project conventions, initializing missing docs when needed. It leaves edits uncommitted.
+- **[update-design-index](skills/update-design-index/SKILL.md)** — keeps design docs current with code changes
+  and improves indexes for selective context loading. Reuses project conventions and
+  initializes missing docs when needed. It leaves edits uncommitted.
 - **[graphviz-diagrams](skills/graphviz-diagrams/SKILL.md)** — a Graphviz DOT style system
   for arbitrary figures (pipelines, layered systems, flowcharts, trees, model
   architectures): pastel role-keyed blocks, grouping clusters, junction nodes, bypass
