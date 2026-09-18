@@ -1,0 +1,6 @@
+interface:
+  display_name: "Explain Slides"
+  short_description: "Create source-grounded slide-by-slide learning reports"
+  default_prompt: "Use $explain-slides to turn these slides into a beginner-friendly report with a subsection and original screenshot for every slide, necessary foundations, worked explanations, and verified source references."
+policy:
+  allow_implicit_invocation: true

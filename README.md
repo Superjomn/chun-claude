@@ -1,7 +1,7 @@
 # chun-claude
 
 Chunwei's personal Claude skill collection, packaged as a Claude Code plugin
-*marketplace*. Nine skills today, growing over time.
+*marketplace*. Ten skills today, growing over time.
 
 ## Skills
 
@@ -34,6 +34,10 @@ Chunwei's personal Claude skill collection, packaged as a Claude Code plugin
   practice, and verified wiki links to indexed source notes. Cortex owns shared React
   components, figure sizing/expansion, syntax highlighting, validation, and static export;
   content repositories retain lesson-specific interactions, assets, and evidence.
+- **[explain-slides](skills/explain-slides/SKILL.md)** — turns existing slide decks into
+  teaching reports with an original screenshot and subsection for every slide, just-in-time
+  foundations, worked explanations, source-claim distinctions, and verified rendering.
+  Defaults to Cortex through explain-with-html and respects other requested formats.
 - **[anki-card](skills/anki-card/SKILL.md)** — creates concise, copy-ready Anki cards as
   valid Emacs Org-mode headings for English vocabulary, phrases, and specific knowledge.
   Dedicated references cover English templates and chun-anki flip/cloze notes, with guidance
@@ -65,7 +69,7 @@ Add the local marketplace and install the plugin:
 /plugin install chun-claude@chun-claude
 ```
 
-(Or add it by its git remote once pushed.) After install, all nine skills appear in the
+(Or add it by its git remote once pushed.) After install, all ten skills appear in the
 skill list and trigger on their descriptions.
 
 ## Other backends (Codex, pi)
@@ -141,6 +145,9 @@ skills/
   explain-with-html/
     SKILL.md
     references/
+    agents/
+  explain-slides/
+    SKILL.md
     agents/
   anki-card/
     SKILL.md
