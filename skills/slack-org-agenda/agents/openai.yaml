@@ -1,0 +1,6 @@
+interface:
+  display_name: "Org Agenda · Voice & Text"
+  short_description: "Record, find, or update Org tasks from voice or text"
+  default_prompt: "Use $slack-org-agenda to find the right Org project and record or update this task from voice or text, previewing any ambiguity."
+policy:
+  allow_implicit_invocation: true

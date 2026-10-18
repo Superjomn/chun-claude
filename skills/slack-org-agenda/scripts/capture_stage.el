@@ -1,0 +1,102 @@
+;;; capture_stage.el --- Actual user capture in an isolated batch Emacs -*- lexical-binding: t; -*-
+(require 'org-capture)
+(require 'org-id)
+(require 'json)
+(require 'cl-lib)
+
+(defun voice-org-stage--json (file)
+  (let ((json-object-type 'alist) (json-array-type 'list) (json-key-type 'symbol))
+    (with-temp-buffer (insert-file-contents file) (json-read))))
+
+(defun voice-org-stage-capture (metadata-file)
+  "Use the exported is template and actual ID hooks on a private temporary copy.
+This process is emacs -Q; it never loads user init, UI, roam, or MCP hooks."
+  (let* ((metadata (voice-org-stage--json metadata-file))
+         (contract (alist-get 'contract metadata))
+         (stage (file-truename (alist-get 'stage metadata)))
+         (parent-id (alist-get 'project_id metadata))
+         (title (alist-get 'title metadata))
+         (allowed '(chun-agenda--existing-task-ids chun-agenda--generate-task-id
+                     chun-agenda--capture-add-task-id chun-dashboard-dep--add-task-id))
+         (hooks (mapcar #'intern (alist-get 'hooks contract)))
+         (buffer (find-file-noselect stage))
+         (initial (with-current-buffer buffer (buffer-string)))
+         (org-id-track-globally nil)
+         (org-capture-mode-hook nil)
+         (org-capture-prepare-finalize-hook nil)
+         (org-capture-before-finalize-hook hooks)
+         (org-capture-after-finalize-hook nil)
+         (org-capture-templates-contexts nil)
+         (org-agenda-files (list stage))
+         (org-capture-templates nil)
+         (bookmark-default-file (expand-file-name "bookmarks" (file-name-directory stage)))
+         (bookmark-save-flag nil)
+         (org-id-locations-file (expand-file-name "org-id-locations" (file-name-directory stage)))
+         (org-clock-persist nil)
+         captured-start captured-end parent-start before after)
+    (unless (and (equal (alist-get 'key contract) "is")
+                 (equal (alist-get 'type contract) "plain")
+                 (equal hooks '(chun-dashboard-dep--add-task-id chun-agenda--capture-add-task-id)))
+      (error "Unsupported user capture contract; inspect changed template/hooks"))
+    (dolist (definition (alist-get 'functions contract))
+      (let ((symbol (intern (alist-get 'name definition))))
+        (unless (memq symbol allowed) (error "Unexpected exported hook"))
+        (defalias symbol (read (alist-get 'definition definition)))))
+    (with-current-buffer buffer
+      (goto-char (point-min))
+      (let (found)
+        (org-map-entries
+         (lambda ()
+           (when (equal (org-entry-get nil "VOICE_ORG_PROJECT_ID") parent-id)
+             (push (point) found))))
+        (unless (= (length found) 1) (error "Project identity is not unique in stage"))
+        (setq parent-start (car found))
+        (goto-char parent-start)
+        (unless (= (org-current-level) 1)
+          (error "The user's is template inserts level-2 tasks; choose a level-1 project"))
+        (setq before (buffer-substring-no-properties (point-min) (point)))
+        (org-end-of-subtree t t)
+        (setq after (buffer-substring-no-properties (point) (point-max)))))
+    (let* ((body (alist-get 'body contract))
+           ;; Escape percent signs before user text enters template expansion.
+           (escaped-title (replace-regexp-in-string "%" "%%" title t t))
+           (body (replace-regexp-in-string (regexp-quote "%?") escaped-title body t t))
+           (options (read (alist-get 'options contract))))
+      (cl-loop for (key _value) on options by #'cddr
+               unless (memq key '(:empty-lines-before :empty-lines-after))
+               do (error "Unsupported per-template side effect: %s" key))
+      (setq org-capture-templates
+            (list (append
+                   (list "is" "Work Sub-task" 'plain
+                         (list 'function
+                               (lambda ()
+                                 (set-buffer buffer)
+                                 (goto-char parent-start)
+                                 (org-end-of-subtree t))) body)
+                   options)))
+      (org-capture nil "is")
+      (org-capture-finalize))
+    (with-current-buffer buffer
+      (save-restriction
+        (widen)
+        (goto-char org-capture-last-stored-marker)
+        (org-back-to-heading t)
+        (setq captured-start (point))
+        (let ((task-id (org-entry-get nil "TASK_ID")))
+          (unless (and task-id (string-match-p "\\`[a-f0-9]\\{8\\}-[a-f0-9]\\{3\\}\\'" task-id)
+                       (org-entry-get nil "ADDED-DATE")
+                       (not (org-entry-get nil "ID")))
+            (error "Capture must generate ADDED-DATE and TASK_ID, without ID")))
+        (org-end-of-subtree t t)
+        (setq captured-end (point))
+        ;; Org may normalize the newline immediately before/after insertion; no
+        ;; unrelated project/file contents may change in this isolated process.
+        (unless (and (string-prefix-p before (buffer-string))
+                     (or (string-empty-p after) (string-suffix-p after (buffer-string))))
+          (error "Capture changed unrelated file text"))
+        (save-buffer)
+        (princ (json-encode `((status . "captured")
+                              (text . ,(buffer-string))
+                              (task . ,(buffer-substring-no-properties captured-start captured-end)))))))))
+
+(provide 'voice-org-capture-stage)
