@@ -1,48 +1,57 @@
-# Mac 操作说明
+# Mac workflow
 
-需要 Python 3.9+、Mac、一个可访问的 Emacs server。只用 Python 标准库和 Emacs
-自带的 org/json。`emacsclient` 不在 PATH 时，在子命令前传
-`--emacsclient "$HOME/.local/bin/emacsclient"`；非默认 server 用 `--socket NAME`。
-无法检查 server 时拒绝写入，没有绕过缓冲区检查的开关。
+Requires Python 3.9+, a Mac, and a reachable Emacs server. Uses only the Python
+standard library and Emacs's built-in org/json. If `emacsclient` is not on PATH,
+pass `--emacsclient "$HOME/.local/bin/emacsclient"` before the subcommand; use
+`--socket NAME` for a nondefault server. Refuse writes when the server cannot be
+checked. There is no switch to bypass buffer checks.
 
-## 每个新任务／新对话重新发现
+## Rediscover for every new task or conversation
 
 ```bash
 skill_dir="$HOME/.codex/skills/slack-org-agenda"
 python3 "$skill_dir/scripts/voice_org.py" inspect --runtime
 ```
 
-返回当前 agenda 路径、`work_inbox`、模板键／名称／类型、TODO 词及审计目录，不打开或修改
-Org 文件。新项目默认位置取运行时 `chun-work-inbox-path`；缺失时明确提供 `create_in`，
-不会回退到旧会话记住的文件。已有项目始终按实际搜索结果定位。
+Returns current agenda paths, `work_inbox`, capture template keys/names/types,
+TODO keywords, and the audit directory without opening or modifying Org files.
+New projects default to the runtime `chun-work-inbox-path`; if absent, provide
+`create_in` explicitly. Do not fall back to a file remembered from a previous
+conversation. Locate existing projects from current search results.
 
-已验证过的本机配置实例（不是通用默认值）：工作文件
-`~/OneDrive/org-roam/20241027152311-work_agenda.org`，物理目录曾为
-`~/Library/CloudStorage/OneDrive-Personal/org-roam`；模板 `is` 为 Work Sub-task，
-类型 plain，生成 `ADDED-DATE`／`TASK_ID`；两个 finalize ID hooks 来自 chun-agenda／chun-dashboard。
-应用每次重新查询实际模板/hooks，不依赖本会话历史。模板结构变化时先检查，不能静默绕过。
+Previously verified local configuration examples, **not universal defaults**:
+the work file was `~/OneDrive/org-roam/20241027152311-work_agenda.org`, physically
+under `~/Library/CloudStorage/OneDrive-Personal/org-roam`. The `is` Work Sub-task
+template was plain and generated `ADDED-DATE`/`TASK_ID`; two finalize ID hooks came
+from chun-agenda/chun-dashboard. Requery the actual template/hooks for every apply;
+do not depend on conversation history. Inspect template changes before proceeding.
 
-相对日期由处理本条请求的模型根据源时间解析为 request 中明确的 ISO 日期。
-使用已确认的 `Asia/Shanghai`，先换算当地日历日；不要用系统 UTC 的“今天”替代源时间。
-例如源时间为 `2026-10-18T16:30:00Z` 时，当地已是周一 10 月 19 日，
-“下周三”是 10 月 28 日；没有指定时刻就只写全天 SCHEDULED。当前消息没有时间元数据时，
-可用实际收到时间作为明确标注的解释锚点；如果日期含义仍不确定则先确认。
+The model handling the request resolves relative dates from the source timestamp
+to explicit ISO dates in the request. Use the verified `Asia/Shanghai` timezone
+and convert to the local calendar date first; do not replace the source time with
+the system's UTC “today”. At source time `2026-10-18T16:30:00Z`, the local date is
+Monday, October 19, so “下周三” is October 28. Without a specified time, write only
+an all-day SCHEDULED date. If the current message has no timestamp metadata, the
+actual receipt time may be used as an explicitly disclosed interpretation anchor.
+Confirm any remaining date ambiguity.
 
-## 只读发现
+## Read-only discovery
 
 ```bash
 skill_dir="$HOME/.codex/skills/slack-org-agenda"
 python3 "$skill_dir/scripts/voice_org.py" inspect --query 'Atlas'
 ```
 
-不带 `--file` 时搜索 Emacs 注册的全部 agenda。可重复 `--file /absolute/file.org`
-显式指定完整范围；发现其他相关 Org 文件时应将其与既有 agenda 一起纳入。
-`--query` 只过滤输出标题，不缩小文件检查范围。需要阅读原有描述时，对候选文件的
-具体段落做普通只读读取；不得用创建 Org ID 的读取接口。
+Without `--file`, search every agenda file registered in Emacs. Repeat
+`--file /absolute/file.org` to specify the full scope explicitly; include any other
+relevant Org files along with the existing agenda. `--query` filters returned
+titles without narrowing file checks. Read specific file sections for original
+descriptions; do not use read interfaces that create Org IDs.
 
-## Request 和 plan
+## Requests and plans
 
-由 Codex 理解口述后构造 request；脚本负责定位、捕获、提交与核验，不内置语言模型。
+Codex interprets the transcript and builds the request. The script handles target
+resolution, capture, commit, and verification; it contains no language model.
 
 ```json
 {
@@ -61,85 +70,127 @@ python3 "$skill_dir/scripts/voice_org.py" inspect --query 'Atlas'
 }
 ```
 
-这只是 schema 说明，不可直接向真实文件应用占位符。选择实际需要的 actions：
+This illustrates the schema. Do not apply placeholders to real files. Select only
+the actions actually requested:
 
-- `add_task`：新增 TODO。现有同名任务会阻止重复新增，先核实是追加还是不同任务。
-  多步骤可用 `checklist: ["核对接口现状", "记录核对结果"]`，
-  生成两个未勾选项。不要将依赖步骤自动扩张成多个任务。
-  只有用户明确指定日程时才可添加 `scheduled: {"date": "2026-10-19", "timezone": "Asia/Shanghai"}`；
-  写为 `SCHEDULED: <2026-10-19 Mon>`，不补时间或 DEADLINE。该接口只支持明确的全天日期。
-- `append`：有 `target` 就追加任务描述，无 `target` 就追加项目上下文。
-- `set_state`：须明确任务和用户要求的状态，不自动生成 CLOSED 日期、排期或承诺。
-- 缺 TASK_ID 的现有任务可用精确 `target.title`；重复标题会拒绝，绝不更新第一个匹配。
-  完整 UUID 形式的旧 TASK_ID 同样保留并支持。
-- 项目歧义经用户消除后，用 `project.select: {"file": "/absolute/file.org", "line": 42}`
-  选择刚读取的具体标题。预览的全文件版本检查防止行号漂移后误写。
-- `create_if_missing` 只有在本条请求包含新增项目／任务的意图时才设为 true；
-  单纯更新描述且找不到项目时先定位。可用 `create_in` 指定纳入搜索范围的现有 Org 文件。
+- `add_task`: add a TODO. An existing same-title task prevents duplication; first
+  determine whether to append or create a distinct task. For multiple steps, use
+  `checklist: ["核对接口现状", "记录核对结果"]` to generate two unchecked items.
+  Do not expand dependent steps into separate tasks. Only an explicit schedule
+  request permits `scheduled: {"date": "2026-10-19", "timezone": "Asia/Shanghai"}`,
+  written as `SCHEDULED: <2026-10-19 Mon>`. Do not add a time or DEADLINE.
+  This interface supports explicit all-day dates only.
+- `append`: with `target`, append to the task description; without it, append to
+  project context.
+- `set_state`: requires an identified task and the user's requested state.
+  Do not automatically add CLOSED dates, schedules, or commitments.
+- For an existing task without TASK_ID, use exact `target.title`. Duplicate titles
+  are refused; never update the first match. Preserve and support legacy TASK_IDs
+  in full UUID form as well.
+- After the user resolves project ambiguity, use
+  `project.select: {"file": "/absolute/file.org", "line": 42}` for the heading just
+  read. Full-file version checks prevent writing to a shifted line.
+- Set `create_if_missing` only when this request intends to add a project/task.
+  For a description-only update whose project is missing, locate it first.
+  Use `create_in` to select an existing Org file included in the search scope.
 
-`source.id` 必须是原消息稳定身份，不可仅对转写内容取 hash；不同消息可能说相同的话。
-保留原文、链接和源时间，未知时间不填今天。保存 plan 时记录的 `captured_at` 是本机
-处理时间，和源时间分开。Slack 编辑消息若沿用旧 ID 且内容变化会拒绝，须明确处理编辑版本。
-同源消息已应用时不再新增，即使重试时模型给出了不同的摘要。
+`source.id` must identify the original message stably; do not derive it solely
+from transcript text because different messages can say the same thing. Preserve
+the original text, link, and source time; do not fill an unknown source time with
+today. A plan's `captured_at` is the local processing time, separate from source
+time. Edited Slack content under the same ID is refused and requires explicit
+handling of the edited version. An already-applied source is not added again,
+even if a retry produces a different summary.
 
 ```bash
 python3 "$skill_dir/scripts/voice_org.py" preview --request /absolute/request.json --plan /absolute/plan.json
 ```
 
-request 也应以 0600 权限保存。plan 含源文、范围快照、准确捕获后的输出、diff、操作列表和 `plan_id`，
-文件权限为 0600，已存在时拒绝覆盖。
-只把本条请求实际发生的变化呈现给用户；内部 JSON 和完整 diff 可供审阅，不必倾倒到 Slack。
+Save requests with mode 0600 as well. A plan contains the source text, scope
+snapshots, exact capture output, diff, effects, and `plan_id`. Plans are created
+with mode 0600 and cannot overwrite an existing file. Show the user only changes
+from this request. Internal JSON and the full diff remain available for review;
+do not dump them into Slack.
 
-已有明确写入授权且预览无歧义后：
+With explicit write authorization and an unambiguous preview:
 
 ```bash
 python3 "$skill_dir/scripts/voice_org.py" apply --plan /absolute/plan.json --confirm-plan-id ACTUAL_PLAN_ID
 python3 "$skill_dir/scripts/voice_org.py" verify --plan /absolute/plan.json
 ```
 
-`--confirm-plan-id` 是针对确切计划的机械校验，不代替用户授权，也不强制额外确认轮次。
-应用只改一个项目所在的一个文件。本版一个源消息对应一个项目；涉及多个项目时先确定
-本次处理范围，不把同一源 ID 换写后缀以绕过去重，也不能将部分成功描述为整批已保存。
+`--confirm-plan-id` mechanically checks the exact plan. It neither substitutes
+for user authorization nor requires another confirmation round. Apply changes
+only the file containing the selected project. This version supports one project
+per source message. For multiple projects, first establish the processing scope;
+do not add suffixes to one source ID to bypass deduplication or describe partial
+success as the whole batch being saved.
 
-## 冲突、备份和回执
+## Conflicts, backups, and receipts
 
-- 新增时只读导出当前 `is` 模板和两个 ID hooks 的真实定义，放到独立 `emacs --batch -Q`
-  进程，在临时完整副本中运行 `org-capture` 和 finalize。复用 `%U`、`:@work:`、
-  `ADDED-DATE` 和 `TASK_ID`；不经 MCP auto-id，不创建普通 `ID`。UI、frame 和 org-roam
-  hooks 不带入临时进程；原本的全局模板和目标选择器不修改，仅为本次 staging 指定已定位的项目。
-  当前只接受已核实的 `is` plain 模板及两个 ID hooks；模板结构或 hook 列表变化时拒绝，先检查配置。
-  临时捕获生成的 ID/日期保存在计划中；应用时不再 capture，因此重试不会生成新 ID。
+- For new tasks, export the current `is` template and actual definitions of the
+  two ID hooks read-only. In a separate `emacs --batch -Q` process, run
+  `org-capture` and finalize on a complete temporary copy. Reuse `%U`, `:@work:`,
+  `ADDED-DATE`, and `TASK_ID`; do not use MCP auto-id or create an ordinary `ID`.
+  Exclude UI, frame, and org-roam hooks from the temporary process. Leave global
+  templates and target selectors unchanged; override the target only for this
+  staging operation's identified project. Currently only the verified `is` plain
+  template and two ID hooks are accepted. Refuse changed template structures or
+  hook lists and inspect the configuration first. Store the staged IDs/dates in
+  the plan; apply does not capture again, so retries do not allocate new IDs.
+- Preview and apply check every buffer visiting an in-scope file, including
+  indirect buffers, path aliases, modified/stale flags, and Org locks. Check only
+  the configured Emacs server. In multi-instance environments, consolidate the
+  relevant files in that server before proceeding; do not edit them concurrently
+  in an unchecked instance.
+- Python checks file hash, inode, mtime, and size. In one evaluation, Emacs checks
+  buffers and scope versions, acquires an exclusive adapter lock, writes a staged
+  copy, backs up the original, rechecks, and atomically renames. Keep the adjacent
+  `.原文件名.voice-org-随机串.bak`; the receipt returns the actual path.
+  Users can remove backups manually later.
+- A server's event loop prevents Emacs edits between the check and rename.
+  OneDrive and other external programs may not honor this lock. Earlier version
+  changes cause refusal and post-write changes fail verification, but macOS
+  NSFileCoordinator and cross-device transactions are not implemented. Avoid
+  concurrent edits on other devices. Verification covers the local file only;
+  do not claim OneDrive cloud sync.
+- On failure, preserve current contents; do not restore a backup automatically.
+  For `uncertain_outcome` or `pending_audit`, retain the original plan and resume
+  checking with the same `apply --plan ... --confirm-plan-id ...`. Do not
+  recapture or change the source ID.
+- After success, refresh previously clean target buffers without saving unrelated
+  buffers. Report refresh warnings separately. Only `saved_verified` permits a
+  saved claim. An already-applied receipt does not guarantee that another editor
+  has not changed the task since.
+- Store source records under `~/.local/state/slack-org-agenda/` (directories 0700,
+  files 0600), without audit JSON in the body. Set `--audit-dir PATH` before the
+  subcommand to choose a private directory. Preview, apply, and retries must use
+  the same directory; do not delete or switch it to bypass deduplication.
+  Index records by a hash of the full source.id and retain the original metadata.
+- Persist a `.before.org` original-content backup and a `prepared` record before
+  atomically replacing Org; mark `committed` after readback verification. After
+  interruption, the original plan can resume if the before-version still matches,
+  or finish audit verification if the after-version already matches. Stop if
+  neither matches; do not add tasks again. The audit index prevents recreating a
+  processed message after its task has been archived.
+- Legacy inline `voice-org-event` records remain deduplication evidence. Migrate
+  only the corresponding block after the user authorizes cleanup.
+  `preview-cleanup` plans migration for one source message and one TASK_ID,
+  preserving the original comment in the separate audit record. Do not
+  recapture, invent ADDED-DATE, or remove unrelated comments. This maintenance
+  command handles only the explicitly specified message and existing task; it
+  does not clean other records automatically.
+- Support UTF-8 Org headings, properties, and common blocks/drawers. Refuse
+  unclosed blocks/drawers or duplicate IDs. Do not repair complex structures by
+  reserializing all of Org. Preserve unrelated bytes and do not migrate IDs
+  across the whole collection.
 
-- 预览和应用均检查范围内正在访问该文件的所有缓冲区，包含间接缓冲区、路径别名、
-  modified/stale 标志和 Org 锁。只检查配置的一个 Emacs server；多实例环境先把相关文件
-  集中到该 server，不能在另一个未检查的 Emacs 实例中同时编辑。
-- Python 核对文件 hash、inode、mtime、size；Emacs 在同一次求值中检查缓冲区和范围版本，
-  建立独占适配器锁、写暂存副本、备份原文，再次检查后原子 rename。保留相邻的
-  `.原文件名.voice-org-随机串.bak`，回执返回实际路径。用户日后可人工清理。
-- 一个 server 的事件循环可阻止检查与 rename 之间插入 Emacs 编辑。OneDrive 和其他外部程序
-  不保证遵守该锁；已有版本变化会拒绝、写后变化会导致核验失败，但没有实现 macOS
-  NSFileCoordinator 或跨设备事务。避免在其他设备同时编辑；这里的“核验”仅指本机文件，
-  不能声称已同步到 OneDrive 云端。
-- 失败时保留当前内容，不能自动回滚备份。`uncertain_outcome` 或 `pending_audit` 时保留
-  原计划，再用同一个 `apply --plan ... --confirm-plan-id ...` 恢复核对；不能重新 capture 或换源 ID。
-- 成功后刷新原本干净的目标缓冲区，不保存无关缓冲区。刷新有警告时单独报告；
-  只有 `saved_verified` 才能说已写入。消息已应用的回执不保证任务后来没有被别人再修改。
-- 源记录存于 `~/.local/state/slack-org-agenda/`（目录 0700、文件 0600），正文不再写审计 JSON。
-  可用子命令前的 `--audit-dir PATH` 选择私有目录；预览、应用和重试必须保持相同目录，
-  不要删除或另换目录绕过去重。索引按完整 source.id 的 hash 命名，并保存原始源信息。
-- 提交前持久保存 `.before.org` 原文备份与 `prepared` 记录，再原子替换 Org，核验后标记
-  `committed`。进程在两步之间中断时，原计划若仍匹配写前版本可续交；若已匹配写后版本，
-  只完成审计核验；若两者都不匹配则停止，不重复添加任务。审计索引阻止已处理消息在任务归档后重建。
-- 旧版本内嵌 `voice-org-event` 仍作为去重证据。只有用户授权清理后才迁移对应块；
-  `preview-cleanup` 针对一条源消息和一个 TASK_ID 生成计划，保留原注释原文到独立审计记录，
-  不重捕获、不补造 ADDED-DATE、不删除无关注释。维护命令只处理用户明确指定的源消息与既有任务，不自动清理其他记录。
-- 支持 UTF-8 Org 标题、属性和常见 block/drawer；未闭合 block/drawer 或重复 ID 会拒绝。
-  复杂结构不通过“重新序列化整个 Org”修复。适配器不改变无关字节，不迁移全库 ID。
+## Isolated tests
 
-## 隔离测试
-
-Python 测试用临时目录和存储替身；Emacs 测试用真实的独立 batch Emacs 和临时 Org。
-端到端测试只读导出运行中的真实模板/hooks，所有捕获和写入均在临时副本，不修改真实 agenda：
+Python tests use temporary directories and storage doubles. Emacs tests use
+real, separate batch Emacs processes and temporary Org files. The end-to-end
+test exports the running user's actual template/hooks read-only; all capture
+and writes occur on temporary copies, leaving the live agenda untouched:
 
 ```bash
 python3 -m unittest discover -s "$skill_dir/tests" -p 'test_*.py' -v
@@ -147,7 +198,8 @@ emacs --batch -Q -l "$skill_dir/tests/test_emacs_bridge.el" -f ert-run-tests-bat
 VOICE_ORG_RUN_MAC_INTEGRATION=1 python3 -m unittest discover -s "$skill_dir/tests" -p test_mac_adapter.py -v
 ```
 
-可运行的两任务预览（使用存放在本技能中的测试文件，只读；已有 plan 路径不可复用）：
+Runnable two-task preview using the skill's fixture files read-only; use a new
+plan path each time:
 
 ```bash
 fixture_plan="$(mktemp -d)/two-tasks.plan.json"
@@ -158,16 +210,24 @@ python3 "$skill_dir/scripts/voice_org.py" preview \
   --plan "$fixture_plan"
 ```
 
-预期复用 `Atlas NPU 合作`，新增 `梳理现状` 和 `梳理 Q4 任务列表`；不应用这份夹具计划。
-要演练真实存储提交，请复制 fixtures 到临时目录，启动仅注册这些副本的独立 Emacs server，
-通过 `--socket` 指向它，再生成和应用针对副本的新计划。
+Expect reuse of `Atlas NPU 合作` and new tasks `梳理现状` and
+`梳理 Q4 任务列表`. Do not apply this fixture plan. To rehearse a real storage
+commit, copy fixtures to a temporary directory and start a separate Emacs server
+registered only with those copies. Select it with `--socket`, then generate
+and apply a new plan against the copies.
 
-## 后续适配器边界
+## Future adapter boundary
 
-`Storage.inspect(files)` 提供 agenda 路径、TODO 词和缓冲区状态；
-`Storage.snapshot(file)` 提供原始字节和版本 token；
-`Storage.capture(text, project_id, title)` 在隔离副本上返回真实模板/hooks 的捕获结果；
-`Storage.commit(expected, target, bytes)` 必须做到版本前置条件、备份和可核验结果。
-理解口语、Org 变更和源消息身份与存储分离。未来云适配器须替换路径／快照与条件提交语义，
-不能把 OneDrive 当无条件覆盖的上传接口。当前选择器使用本地文件视图；未来云适配器还需
-将远程标识／ETag 映射为快照和条件提交，并处理相应路径选择器。本版没有 OAuth、凭据或云写入实现。
+`Storage.inspect(files)` supplies agenda paths, TODO keywords, and buffer state.
+`Storage.snapshot(file)` supplies raw bytes and version tokens.
+`Storage.capture(text, project_id, title)` returns capture output from the actual
+template/hooks on an isolated copy.
+`Storage.commit(expected, target, bytes)` must enforce version preconditions,
+backups, and verifiable outcomes.
+
+Interpretation, Org changes, and source message identity are separate from
+storage. A future cloud adapter must replace path/snapshot access and conditional
+commit semantics; do not treat OneDrive as an unconditional upload/overwrite
+interface. Current selectors use a local file view. A cloud adapter must also map
+remote identifiers/ETags to snapshots, conditional commits, and corresponding
+path selectors. This version implements no OAuth, credentials, or cloud writes.
