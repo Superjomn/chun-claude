@@ -1,0 +1,44 @@
+:PROPERTIES:
+:ID: fixture-file-identity
+:END:
+#+title: Isolated Agenda Fixture
+#+TODO: TODO NEXT WAITING | DONE CANCELLED
+
+File preamble must remain byte-for-byte intact.
+#+begin_src text
+* Fake project inside source block
+** TODO Not an actual task
+#+end_src
+
+* Work
+Keep this section exactly.
+** TODO Other work :@work:
+SCHEDULED: <2026-10-20 Tue 09:00>
+:PROPERTIES:
+:TASK_ID: aaaaaaaa-111
+:CUSTOM: untouched
+:END:
+:LOGBOOK:
+CLOCK: [2026-10-16 Fri 09:00]--[2026-10-16 Fri 09:30] => 0:30
+:END:
+Original description, [[https://example.invalid][reference]], and Unicode 中文.
+
+* Atlas NPU 合作 :work:
+Existing project context.
+** TODO 调研接口 :@work:
+:PROPERTIES:
+:TASK_ID: bbbbbbbb-222
+:END:
+Initial task description.
+*** Notes
+Nested note must survive.
+** TODO 整理会议记录
+DEADLINE: <2026-10-22 Thu>
+Existing task with no TASK_ID.
+
+* Personal
+** DONE Completed elsewhere
+:PROPERTIES:
+:TASK_ID: cccccccc-333
+:END:
+Never alter this tail.

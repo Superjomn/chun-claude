@@ -1,0 +1,13 @@
+{
+  "source": {
+    "id": "test:slack:T_FIXTURE:C_FIXTURE:fixture-message-001",
+    "reference": "https://example.invalid/slack-test-message",
+    "time": "2026-10-17T08:00:00+00:00",
+    "text": "Atlas NPU 支持项目，增加一个 task，需要对现状进行梳理；另外一个 task 对 Q4 任务列表进行梳理"
+  },
+  "project": {"query": "Atlas NPU 支持", "create_if_missing": true},
+  "actions": [
+    {"op": "add_task", "title": "梳理现状", "description": "梳理Atlas NPU 支持项目的现状。"},
+    {"op": "add_task", "title": "梳理 Q4 任务列表"}
+  ]
+}

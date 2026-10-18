@@ -1,6 +1,6 @@
 {
   "name": "chun-claude",
-  "description": "Chunwei's personal Claude skill collection. Skills include Slidev deck creation, enriched Markdown authoring, design-index synchronization, Graphviz figures, evidence-backed Git review, report completion, HTML concept explainers, slide-by-slide teaching reports, Org-mode Anki cards, and isolated Codex skill testing.",
-  "version": "0.1.0",
+  "description": "Chunwei's personal Claude skill collection. Skills include Slidev deck creation, enriched Markdown authoring, design-index synchronization, Graphviz figures, evidence-backed Git review, report completion, HTML concept explainers, slide-by-slide teaching reports, Org-mode Anki cards, isolated Codex skill testing, and local Org agenda capture/update from voice or text.",
+  "version": "0.1.1",
   "author": { "name": "Chunwei Yan" }
 }

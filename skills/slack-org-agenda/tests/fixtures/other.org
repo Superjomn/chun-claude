@@ -1,0 +1,7 @@
+#+title: Another isolated agenda
+* Other project
+** TODO Existing task
+:PROPERTIES:
+:TASK_ID: dddddddd-444
+:END:
+Preserve this whole file.

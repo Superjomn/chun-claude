@@ -1,7 +1,7 @@
 # chun-claude
 
 Chunwei's personal Claude skill collection, packaged as a Claude Code plugin
-*marketplace*. Ten skills today, growing over time.
+*marketplace*. Eleven skills today, growing over time.
 
 ## Skills
 
@@ -46,6 +46,8 @@ Chunwei's personal Claude skill collection, packaged as a Claude Code plugin
   against a specific prompt in an isolated workspace, preserves the response and artifact
   evidence, and hands semantic evaluation and optional fixes back to the parent agent.
 
+- **[slack-org-agenda](skills/slack-org-agenda/SKILL.md)** — records, finds, and updates local Mac Org agenda tasks/projects from Chinese or English voice/text, using runtime discovery, existing org-capture hooks, private source deduplication and verified targeted writes.
+
 ## Anki commands
 
 The Claude plugin exposes two direct English-learning commands. Each successful response
@@ -69,7 +71,7 @@ Add the local marketplace and install the plugin:
 /plugin install chun-claude@chun-claude
 ```
 
-(Or add it by its git remote once pushed.) After install, all ten skills appear in the
+(Or add it by its git remote once pushed.) After install, all eleven skills appear in the
 skill list and trigger on their descriptions.
 
 ## Other backends (Codex, pi)
@@ -168,6 +170,7 @@ Run the Python suites and dependency-free Markdown checks:
 python3 -m unittest discover -s tests -p 'test_*.py'
 python3 -m unittest discover -s skills/skill-test-runner/scripts -p 'test_*.py'
 node --test tests/test_markdown_recipes.mjs
+python3 -m unittest discover -s skills/slack-org-agenda/tests -p test_voice_org.py
 ```
 
 Installer tests redirect a copied script to temporary configuration directories. They never
