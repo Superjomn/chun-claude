@@ -1,6 +1,7 @@
 ---
 theme: default
 title: A topic worth explaining
+tags: [slidev]
 colorSchema: light
 aspectRatio: 16/9
 canvasWidth: 980

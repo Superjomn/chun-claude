@@ -1,9 +1,14 @@
 # chun-claude
 
 Chunwei's personal Claude skill collection, packaged as a Claude Code plugin
-*marketplace*. Eleven skills today, growing over time.
+*marketplace*. Twelve skills today, growing over time.
 
 ## Skills
+
+- **[codex-remote-control](skills/codex-remote-control/SKILL.md)** — sets up and diagnoses
+  mobile access to remote Codex hosts while preserving custom model APIs. Covers account
+  authentication, enrollment, proxy inheritance, safe service restarts, and phone verification;
+  persistent proxy configuration remains a separate task.
 
 - **[create-slidev](skills/create-slidev/SKILL.md)** — creates and refines Slidev decks
   from topics, outlines, and sources. Asks about reading versus presenting, defaults new
@@ -71,7 +76,7 @@ Add the local marketplace and install the plugin:
 /plugin install chun-claude@chun-claude
 ```
 
-(Or add it by its git remote once pushed.) After install, all eleven skills appear in the
+(Or add it by its git remote once pushed.) After install, all twelve skills appear in the
 skill list and trigger on their descriptions.
 
 ## Other backends (Codex, pi)

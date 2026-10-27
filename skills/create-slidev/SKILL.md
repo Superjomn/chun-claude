@@ -30,6 +30,14 @@ a new `slides/` directory when no location is specified and no existing deck is 
 resolve collisions before copying. Preserve an existing deck's styling unless asked to
 change it. New decks default to light mode, independent of the operating-system theme.
 
+For every new deck, include a YAML `tags` array in the opening headmatter of `slides.md`.
+Retain `slidev` and add relevant topic tags, respecting user-supplied tags. On revisions,
+preserve existing tags unless the user requests changes. Cortex reads only this opening
+frontmatter; tags on individual slides do not populate its document tag index.
+Slash-separated tags such as `project/cortex` create a tag hierarchy. `slidev` is a
+classification tag and does not enable a Cortex renderer. Tags appear in Cortex only
+when it indexes the Markdown file.
+
 Produce Markdown, necessary local assets, styles, and a deck README with run/build commands
 and source provenance. Use current compatible Slidev dependencies and a lockfile; the
 starter intentionally does not freeze a framework version. Do not copy node_modules or
