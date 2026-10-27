@@ -1,0 +1,6 @@
+interface:
+  display_name: "Codex Remote Control"
+  short_description: "Set up and diagnose Codex mobile access to SSH hosts"
+  default_prompt: "Use $codex-remote-control to enable mobile access to my remote Codex host while preserving its model API configuration."
+policy:
+  allow_implicit_invocation: true
