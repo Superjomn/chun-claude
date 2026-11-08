@@ -1,9 +1,13 @@
 # chun-claude
 
 Chunwei's personal Claude skill collection, packaged as a Claude Code plugin
-*marketplace*. Twelve skills today, growing over time.
+*marketplace*. Thirteen skills today, growing over time.
 
 ## Skills
+
+- **[sync-obsidian-notes](skills/sync-obsidian-notes/SKILL.md)** — publishes selected Markdown
+  notes into a configured local Obsidian vault, with dry-run previews, conflict protection,
+  and read-back verification. Personal vault paths stay in private local configuration.
 
 - **[codex-remote-control](skills/codex-remote-control/SKILL.md)** — sets up and diagnoses
   mobile access to remote Codex hosts while preserving custom model APIs. Covers account
@@ -76,7 +80,7 @@ Add the local marketplace and install the plugin:
 /plugin install chun-claude@chun-claude
 ```
 
-(Or add it by its git remote once pushed.) After install, all twelve skills appear in the
+(Or add it by its git remote once pushed.) After install, all thirteen skills appear in the
 skill list and trigger on their descriptions.
 
 ## Other backends (Codex, pi)
@@ -172,6 +176,7 @@ skills/
 Run the Python suites and dependency-free Markdown checks:
 
 ```bash
+python3 skills/sync-obsidian-notes/scripts/test_sync_note.py
 python3 -m unittest discover -s tests -p 'test_*.py'
 python3 -m unittest discover -s skills/skill-test-runner/scripts -p 'test_*.py'
 node --test tests/test_markdown_recipes.mjs

@@ -6,7 +6,7 @@
     {
       "name": "chun-claude",
       "source": "./",
-      "description": "Chunwei's personal Claude skill collection (create-slidev, chun-markdown, update-design-index, graphviz-diagrams, review-changes, complete-report, explain-with-html, explain-slides, anki-card, skill-test-runner, slack-org-agenda, codex-remote-control, more to come).",
+      "description": "Chunwei's personal Claude skill collection (create-slidev, chun-markdown, update-design-index, graphviz-diagrams, review-changes, complete-report, explain-with-html, explain-slides, anki-card, skill-test-runner, slack-org-agenda, codex-remote-control, sync-obsidian-notes, more to come).",
       "version": "0.1.1",
       "keywords": ["markdown", "remark", "rehype", "authoring", "design", "documentation", "docs-sync", "graphviz", "dot", "diagram", "figure", "visualization", "architecture", "transformer", "code-review", "diff", "git", "pre-commit", "pre-pr", "report", "placeholder", "org-mode", "html", "explainer", "education", "interactive", "anki", "flashcards", "english", "vocabulary", "phrases", "emacs", "codex", "skill-testing", "evals", "artifacts", "agenda", "org-capture", "voice", "task-capture"],
       "category": "productivity"

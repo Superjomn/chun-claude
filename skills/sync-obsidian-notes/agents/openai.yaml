@@ -1,0 +1,4 @@
+interface:
+  display_name: "Sync Obsidian Notes"
+  short_description: "Safely save notes to your Obsidian vault"
+  default_prompt: "Use $sync-obsidian-notes to save these notes in my Obsidian vault."
